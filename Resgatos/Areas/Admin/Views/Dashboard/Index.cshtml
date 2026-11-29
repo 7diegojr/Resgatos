@@ -1,5 +1,244 @@
+@model DashboardViewModel
+@using System.Globalization
+@using Resgatos.Helpers
 @{
-    ViewData["Title"] = "Painel";
+    ViewData["Title"] = "Dashboard";
+
+    var ptBr = new CultureInfo("pt-BR");
+    var hoje = DateTime.Today;
+    var dataExtenso = hoje.ToString("dddd, d 'de' MMMM 'de' yyyy", ptBr);
+
+    string Num(double valor) => valor.ToString("0.##", CultureInfo.InvariantCulture);
+    string MesCurto(DateTime d) => d.ToString("MMM", ptBr).TrimEnd('.');
+    string Plural(int n, string singular, string plural) => n == 1 ? singular : plural;
+
+    // ---------- Andamento dos animais (o fluxo do resgate) ----------
+    var etapas = new[]
+    {
+        (Status: StatusAnimal.EmAvaliacao,  Classe: "emavaliacao",  Icone: "fa-magnifying-glass", Texto: "Acabaram de chegar e estão sendo avaliados"),
+        (Status: StatusAnimal.EmTratamento, Classe: "emtratamento", Icone: "fa-stethoscope",      Texto: "Em cuidados veterinários e recuperação"),
+        (Status: StatusAnimal.Disponivel,   Classe: "disponivel",   Icone: "fa-circle-check",     Texto: "Prontos e aparecendo no site para adoção"),
+        (Status: StatusAnimal.Reservado,    Classe: "reservado",    Icone: "fa-bookmark",         Texto: "Com um adotante já combinado")
+    };
+
+    // ---------- Gráfico de adoções ----------
+    var maiorMes = Model.AdocoesPorMes.Max(m => m.Quantidade);
+    var totalAdocoes12Meses = Model.AdocoesPorMes.Sum(m => m.Quantidade);
+
+    // ---------- Gastos por categoria ----------
+    var maiorCategoria = Model.GastosPorCategoria.Max(c => c.Total);
 }
 
-@* Página em branco por enquanto. As seções do admin entram a partir da Sprint 13. *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/dashboard.css" asp-append-version="true" />
+}
+
+@* ============ 1. Cabeçalho ============ *@
+<header class="admin-page-header">
+    <div class="admin-page-header-text">
+        <h1 class="admin-page-title">Olá, @Model.PrimeiroNome!</h1>
+        <p class="admin-page-subtitle">Hoje é @dataExtenso.</p>
+    </div>
+</header>
+
+@* ============ 2. Resumo ============ *@
+<section class="dash-resumo" aria-label="Resumo">
+    <a class="dash-stat dash-stat-azul" asp-area="Admin" asp-controller="Animais" asp-action="Index">
+        <span class="dash-stat-icone" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
+        <span class="dash-stat-texto">
+            <span class="dash-stat-valor">@Model.TotalNoResgatos</span>
+            <span class="dash-stat-rotulo">Animais no Resgatos</span>
+            <span class="dash-stat-sub">ainda não adotados</span>
+        </span>
+    </a>
+
+    <a class="dash-stat dash-stat-verde" asp-area="Admin" asp-controller="Animais" asp-action="Index" asp-route-status="@StatusAnimal.Disponivel">
+        <span class="dash-stat-icone" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="dash-stat-texto">
+            <span class="dash-stat-valor">@Model.TotalDisponiveis</span>
+            <span class="dash-stat-rotulo">Disponíveis para adoção</span>
+            <span class="dash-stat-sub">aparecendo no site</span>
+        </span>
+    </a>
+
+    <a class="dash-stat dash-stat-rosa" asp-area="Admin" asp-controller="Adotados" asp-action="Index">
+        <span class="dash-stat-icone" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+        <span class="dash-stat-texto">
+            <span class="dash-stat-valor">@Model.AdocoesNoAno</span>
+            <span class="dash-stat-rotulo">Adoções em @hoje.Year</span>
+            <span class="dash-stat-sub">registradas no sistema</span>
+        </span>
+    </a>
+
+    <a class="dash-stat dash-stat-ambar" asp-area="Admin" asp-controller="Transparencia" asp-action="Index" asp-route-periodo="@PeriodoTransparenciaAdmin.Mes">
+        <span class="dash-stat-icone" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+        <span class="dash-stat-texto">
+            <span class="dash-stat-valor dash-stat-valor-moeda">@Model.GastosDoMes.ToReais()</span>
+            <span class="dash-stat-rotulo">Gastos em @hoje.ToMes()</span>
+            <span class="dash-stat-sub">@Model.LancamentosDoMes @Plural(Model.LancamentosDoMes, "lançamento", "lançamentos")</span>
+        </span>
+    </a>
+</section>
+
+@* ============ 3. Andamento dos animais ============ *@
+<section class="dash-secao" aria-labelledby="dash-andamento-titulo">
+    <div class="dash-secao-topo">
+        <div>
+            <h2 class="dash-secao-titulo" id="dash-andamento-titulo">Andamento dos animais</h2>
+            <p class="dash-secao-sub">Do resgate até a adoção. Clique numa etapa para ver os animais dela.</p>
+        </div>
+        <a class="dash-link" asp-area="Admin" asp-controller="Animais" asp-action="Index">
+            <span>Ver todos os animais</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <ol class="dash-etapas">
+        @foreach (var etapa in etapas)
+        {
+            var quantidade = Model.ContagemPorStatus.GetValueOrDefault(etapa.Status);
+            <li class="dash-etapa-item">
+                <a class="dash-etapa dash-etapa-@etapa.Classe" asp-area="Admin" asp-controller="Animais" asp-action="Index" asp-route-status="@etapa.Status">
+                    <span class="dash-etapa-icone" aria-hidden="true"><i class="fa-solid @etapa.Icone"></i></span>
+                    <span class="dash-etapa-valor">@quantidade</span>
+                    <span class="dash-etapa-nome">@etapa.Status.GetDisplayName()</span>
+                    <span class="dash-etapa-texto">@etapa.Texto</span>
+                </a>
+            </li>
+        }
+    </ol>
+</section>
+
+@* ============ 5. Adoções ============ *@
+<section class="dash-secao" aria-labelledby="dash-adocoes-titulo">
+    <div class="dash-secao-topo">
+        <div>
+            <h2 class="dash-secao-titulo" id="dash-adocoes-titulo">Adoções</h2>
+            <p class="dash-secao-sub">@totalAdocoes12Meses @Plural(totalAdocoes12Meses, "adoção", "adoções") nos últimos 12 meses.</p>
+        </div>
+        <a class="dash-link" asp-area="Admin" asp-controller="Adotados" asp-action="Index">
+            <span>Ver todas as adoções</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <div class="dash-duo">
+        <div class="admin-card dash-painel">
+            <h3 class="dash-painel-titulo">Adoções por mês</h3>
+
+            <ol class="dash-grafico">
+                @foreach (var mes in Model.AdocoesPorMes)
+                {
+                    var porcentagem = maiorMes == 0 ? 0 : mes.Quantidade * 100.0 / maiorMes;
+                    var atual = mes.Mes.Year == hoje.Year && mes.Mes.Month == hoje.Month;
+                    var mostrarAno = mes.Mes.Month == 1 || mes == Model.AdocoesPorMes.First();
+                    <li class="dash-col@(atual ? " is-atual" : "")">
+                        <span class="visually-hidden">@mes.Mes.ToMesAno(): @mes.Quantidade @Plural(mes.Quantidade, "adoção", "adoções")</span>
+                        <span class="dash-col-valor" aria-hidden="true">@mes.Quantidade</span>
+                        <span class="dash-col-area" aria-hidden="true"><span class="dash-col-barra" style="--pct:@Num(porcentagem)"></span></span>
+                        <span class="dash-col-mes" aria-hidden="true">@MesCurto(mes.Mes)</span>
+                        <span class="dash-col-ano" aria-hidden="true">@(mostrarAno ? mes.Mes.Year.ToString() : "")</span>
+                    </li>
+                }
+            </ol>
+        </div>
+
+        <div class="admin-card dash-painel">
+            <h3 class="dash-painel-titulo">Últimas adoções</h3>
+
+            @if (Model.UltimasAdocoes.Count == 0)
+            {
+                <p class="dash-vazio">Nenhuma adoção registrada ainda.</p>
+            }
+            else
+            {
+                <ul class="dash-lista">
+                    @foreach (var adocao in Model.UltimasAdocoes)
+                    {
+                        <li>
+                            <a class="dash-item" asp-area="Admin" asp-controller="Adotados" asp-action="Index" asp-route-busca="@adocao.NomeAnimal">
+                                <span class="dash-item-foto" aria-hidden="true">
+                                    @if (!string.IsNullOrEmpty(adocao.FotoCapa))
+                                    {
+                                        <img src="@Url.Content("~/" + adocao.FotoCapa)" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fa-solid fa-paw"></i>
+                                    }
+                                </span>
+                                <span class="dash-item-texto">
+                                    <strong class="dash-item-titulo">@adocao.NomeAnimal</strong>
+                                    <span class="dash-item-sub">Adotante: @adocao.NomeAdotante</span>
+                                </span>
+                                <span class="dash-item-data">@adocao.DataAdocao.ToDataBr()</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</section>
+
+@* ============ 6. Gastos ============ *@
+<section class="dash-secao" aria-labelledby="dash-gastos-titulo">
+    <div class="dash-secao-topo">
+        <div>
+            <h2 class="dash-secao-titulo" id="dash-gastos-titulo">Gastos</h2>
+            <p class="dash-secao-sub">Prestação de contas de @hoje.ToMesAno().</p>
+        </div>
+        <a class="dash-link" asp-area="Admin" asp-controller="Transparencia" asp-action="Index">
+            <span>Ver transparência</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <div class="dash-duo">
+        <div class="admin-card dash-painel">
+            <h3 class="dash-painel-titulo">Por categoria neste mês</h3>
+
+            <ul class="dash-categorias">
+                @foreach (var categoria in Model.GastosPorCategoria)
+                {
+                    var larguraBarra = maiorCategoria == 0 ? 0 : (double)(categoria.Total * 100m / maiorCategoria);
+                    var classe = categoria.Categoria.ToString().ToLowerInvariant();
+                    <li class="dash-categoria">
+                        <span class="dash-cat-icone dash-cat-@classe" aria-hidden="true"><i class="fa-solid @categoria.Categoria.GetIcone()"></i></span>
+                        <span class="dash-categoria-corpo">
+                            <span class="dash-categoria-linha">
+                                <span class="dash-categoria-nome">@categoria.Categoria.GetDisplayName()</span>
+                                <span class="dash-categoria-valor">@categoria.Total.ToReais()</span>
+                            </span>
+                            <span class="dash-barra-trilho" aria-hidden="true"><span class="dash-barra-cheia dash-cat-@classe" style="--largura:@Num(larguraBarra)"></span></span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="admin-card dash-painel">
+            <h3 class="dash-painel-titulo">Últimos lançamentos</h3>
+
+            @if (Model.UltimosGastos.Count == 0)
+            {
+                <p class="dash-vazio">Nenhum gasto lançado ainda.</p>
+            }
+            else
+            {
+                <ul class="dash-lista">
+                    @foreach (var gasto in Model.UltimosGastos)
+                    {
+                        <li>
+                            <a class="dash-item" asp-area="Admin" asp-controller="Transparencia" asp-action="Detalhes" asp-route-id="@gasto.IdTransparencia">
+                                <span class="dash-cat-icone dash-cat-@gasto.Categoria.ToString().ToLowerInvariant()" aria-hidden="true"><i class="fa-solid @gasto.Categoria.GetIcone()"></i></span>
+                                <span class="dash-item-texto">
+                                    <strong class="dash-item-titulo">@gasto.Titulo</strong>
+                                    <span class="dash-item-sub">@gasto.Categoria.GetDisplayName() · @gasto.Data.ToDataBr()</span>
+                                </span>
+                                <span class="dash-item-valor">@gasto.Valor.ToReais()</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</section>

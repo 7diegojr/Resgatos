@@ -1,0 +1,543 @@
+/*
+  Admin > Dashboard.
+  Usa os tokens do variables.css e os componentes do admin.css (.admin-page-header, .admin-card, .visually-hidden).
+  Todas as classes começam com "dash-" para não esbarrar nas de outras páginas.
+*/
+
+/* ============ Resumo: 4 cards ============ */
+.dash-resumo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 44px;
+}
+
+.dash-stat {
+    --cor: var(--blue-700);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px 20px;
+    border: var(--border-soft);
+    border-radius: 24px;
+    background-color: var(--white);
+    color: var(--blue-700);
+    text-decoration: none;
+    transition: transform 0.3s;
+}
+
+.dash-stat:hover {
+    transform: translateY(-3px);
+}
+
+.dash-stat:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+.dash-stat-azul  { --cor: var(--blue-700); }
+.dash-stat-verde { --cor: var(--admin-green); }
+.dash-stat-rosa  { --cor: var(--pink-500); }
+.dash-stat-ambar { --cor: var(--admin-amber); }
+
+.dash-stat-icone {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--cor) 14%, transparent);
+    color: var(--cor);
+    font-size: 21px;
+}
+
+.dash-stat-texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dash-stat-valor {
+    font-family: var(--font-title);
+    font-size: 34px;
+    line-height: 1.1;
+    color: var(--blue-700);
+}
+
+/* O valor em reais é mais comprido que os outros números */
+.dash-stat-valor-moeda {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+}
+
+.dash-stat-rotulo {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dash-stat-sub {
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+/* ============ Seções ============ */
+.dash-secao {
+    margin-bottom: 44px;
+}
+
+.dash-secao:last-child {
+    margin-bottom: 0;
+}
+
+.dash-secao-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.dash-secao-titulo {
+    font-size: 24px;
+    color: var(--blue-700);
+    line-height: 1.3;
+}
+
+.dash-secao-sub {
+    font-size: 15px;
+    opacity: 0.75;
+}
+
+.dash-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--blue-700);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.dash-link i {
+    font-size: 13px;
+    transition: transform 0.25s ease;
+}
+
+.dash-link:hover {
+    color: var(--pink-500);
+}
+
+.dash-link:hover i {
+    transform: translateX(3px);
+}
+
+.dash-link:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+/* ============ Andamento: 4 etapas ligadas por setas ============ */
+.dash-etapas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-etapa-item {
+    position: relative;
+    min-width: 0;
+}
+
+.dash-etapa {
+    --cor: var(--blue-700);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    height: 100%;
+    padding: 22px 22px 20px;
+    border: var(--border-soft);
+    border-radius: 24px;
+    background-color: var(--white);
+    color: var(--blue-700);
+    text-decoration: none;
+    transition: transform 0.3s;
+}
+
+.dash-etapa:hover {
+    transform: translateY(-3px);
+}
+
+.dash-etapa:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+.dash-etapa-emavaliacao  { --cor: var(--blue-700); }
+.dash-etapa-emtratamento { --cor: var(--admin-amber); }
+.dash-etapa-disponivel   { --cor: var(--admin-green); }
+.dash-etapa-reservado    { --cor: var(--pink-500); }
+
+.dash-etapa-icone {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--cor) 16%, transparent);
+    color: var(--cor);
+    font-size: 18px;
+}
+
+.dash-etapa-valor {
+    font-family: var(--font-title);
+    font-size: 38px;
+    line-height: 1.1;
+    color: var(--cor);
+}
+
+.dash-etapa-nome {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.dash-etapa-texto {
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+/* ============ Duas colunas (gráfico/lista e categorias/lista) ============ */
+.dash-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.dash-painel {
+    padding: 24px;
+}
+
+.dash-painel-titulo {
+    margin-bottom: 18px;
+    font-size: 19px;
+    color: var(--blue-700);
+}
+
+.dash-vazio {
+    padding: 36px 0;
+    text-align: center;
+    opacity: 0.7;
+}
+
+/* ============ Gráfico de barras (12 meses) ============ */
+.dash-grafico {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.dash-col-valor {
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Altura fixa da área das barras: cada barra é (porcentagem × 1,7px), de 0 a 170px */
+.dash-col-area {
+    width: 100%;
+    height: 170px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 6px 0;
+    border-bottom: var(--border-soft);
+}
+
+.dash-col-barra {
+    display: block;
+    width: 100%;
+    max-width: 30px;
+    height: calc(var(--pct, 0) * 1.7px);
+    border-radius: 8px 8px 0 0;
+    background-color: var(--blue-700);
+    transition: height 0.5s ease;
+}
+
+/* Mês atual em rosa */
+.dash-col.is-atual .dash-col-barra {
+    background-color: var(--pink-500);
+}
+
+.dash-col-mes {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+/* A linha do ano sempre existe (mesmo vazia), então os meses ficam todos na mesma altura */
+.dash-col-ano {
+    min-height: 16px;
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+/* ============ Lista (últimas adoções / últimos lançamentos) ============ */
+.dash-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    margin: 0 -12px;
+    border-radius: 16px;
+    color: var(--blue-700);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.dash-item:hover {
+    background-color: color-mix(in srgb, var(--blue-700) 6%, transparent);
+}
+
+.dash-item:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 0;
+}
+
+.dash-item-foto {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 14px;
+    background-color: color-mix(in srgb, var(--pink-500) 22%, transparent);
+    color: var(--pink-500);
+    font-size: 20px;
+}
+
+.dash-item-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dash-item-texto {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dash-item-titulo,
+.dash-item-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-item-titulo {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dash-item-sub {
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+.dash-item-data,
+.dash-item-valor {
+    flex: 0 0 auto;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-item-data {
+    opacity: 0.7;
+}
+
+/* ============ Gastos por categoria ============ */
+.dash-categorias {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-categoria {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dash-categoria-corpo {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.dash-categoria-linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.dash-categoria-nome {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dash-categoria-valor {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-barra-trilho {
+    display: block;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--blue-700) 8%, transparent);
+}
+
+.dash-barra-cheia {
+    display: block;
+    width: calc(var(--largura, 0) * 1%);
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+/* Cores das categorias (as mesmas do selo da página Transparência) */
+.dash-cat-icone {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 17px;
+}
+
+.dash-cat-icone.dash-cat-alimentacao { background-color: color-mix(in srgb, var(--admin-amber) 16%, transparent); color: var(--admin-amber); }
+.dash-cat-icone.dash-cat-castracao   { background-color: color-mix(in srgb, var(--pink-500) 28%, transparent);   color: var(--pink-500); }
+.dash-cat-icone.dash-cat-medicamentos{ background-color: color-mix(in srgb, var(--admin-green) 16%, transparent); color: var(--admin-green); }
+.dash-cat-icone.dash-cat-estrutura   { background-color: color-mix(in srgb, var(--blue-700) 12%, transparent);   color: var(--blue-700); }
+.dash-cat-icone.dash-cat-outros      { background-color: color-mix(in srgb, var(--blue-700) 8%, var(--white));   color: var(--blue-700); }
+
+.dash-barra-cheia.dash-cat-alimentacao  { background-color: var(--admin-amber); }
+.dash-barra-cheia.dash-cat-castracao    { background-color: var(--pink-500); }
+.dash-barra-cheia.dash-cat-medicamentos { background-color: var(--admin-green); }
+.dash-barra-cheia.dash-cat-estrutura    { background-color: var(--blue-700); }
+.dash-barra-cheia.dash-cat-outros       { background-color: color-mix(in srgb, var(--blue-700) 55%, var(--white)); }
+
+/* ============ Responsivo ============ */
+@media (max-width: 1199px) {
+    .dash-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-etapas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991px) {
+    .dash-duo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .dash-resumo,
+    .dash-etapas {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .dash-resumo,
+    .dash-secao {
+        margin-bottom: 32px;
+    }
+
+    .dash-painel {
+        padding: 18px 16px;
+    }
+
+    .dash-grafico {
+        gap: 3px;
+    }
+
+    .dash-col-valor {
+        font-size: 11px;
+    }
+
+    .dash-col-mes {
+        font-size: 10px;
+    }
+
+    .dash-col-ano {
+        font-size: 9px;
+    }
+
+    .dash-item-data {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-stat,
+    .dash-etapa,
+    .dash-link i,
+    .dash-col-barra,
+    .dash-barra-cheia {
+        transition: none;
+    }
+
+    .dash-stat:hover,
+    .dash-etapa:hover {
+        transform: none;
+    }
+}
