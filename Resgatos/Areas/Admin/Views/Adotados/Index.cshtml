@@ -119,7 +119,7 @@ else
     else
     {
         @* ============ Cards (3 por linha) ============ *@
-        <ul class="adotados-grid" aria-label="Adoções registradas">
+        <ul class="adotados-grid" aria-label="Adoções registradas" data-abrir="@Model.AbrirId">
             @foreach (var a in Model.Adotados)
             {
                 @* O card todo abre o modal de detalhes (adotado-modal.js). Tudo o que o modal mostra vai no data-detalhes (JSON). *@
@@ -177,10 +177,6 @@ else
                             </div>
                         </dl>
 
-                        <p class="adotado-endereco">
-                            <small>Endereço</small>
-                            <span>@a.EnderecoAdotante</span>
-                        </p>
                     </div>
                 </li>
             }

@@ -36,20 +36,55 @@ public class AdotadosController : AdminBaseController
         var todos = _context.Adotados.AsNoTracking();
         var totalGeral = await todos.CountAsync();
 
-        var consulta = todos;
-        if (!string.IsNullOrWhiteSpace(filtro.Busca))
+        // Busca e filtros rápidos (Espécie e Termo)
+        IQueryable<Adotado> Filtrar()
         {
-            consulta = consulta.Where(a =>
-                a.NomeAdotante.Contains(filtro.Busca) || a.Animal.Nome.Contains(filtro.Busca));
+            var q = todos;
+            if (!string.IsNullOrWhiteSpace(filtro.Busca))
+            {
+                q = q.Where(a =>
+                    a.NomeAdotante.Contains(filtro.Busca) || a.Animal.Nome.Contains(filtro.Busca));
+            }
+
+            if (filtro.Especie.HasValue)
+                q = q.Where(a => a.Animal.Especie == filtro.Especie.Value);
+
+            if (filtro.Termo == FiltroTermoAdotado.Pendente)
+                q = q.Where(a => a.TermoAssinado == null);
+            else if (filtro.Termo == FiltroTermoAdotado.Anexado)
+                q = q.Where(a => a.TermoAssinado != null);
+
+            return q;
         }
 
-        if (filtro.Especie.HasValue)
-            consulta = consulta.Where(a => a.Animal.Especie == filtro.Especie.Value);
+        // ?abrir= (depois de salvar no modal, ou voltando das telas do animal): a adoção precisa aparecer mesmo que
+        // a edição a tenha tirado do filtro (ex.: filtro "Termo pendente" e o termo acabou de ser anexado). Se ela não
+        // passa mais nos filtros, eles são limpos.
+        if (filtro.Abrir.HasValue && !await Filtrar().AnyAsync(a => a.IdAdotado == filtro.Abrir.Value))
+        {
+            filtro.Busca = null;
+            filtro.Especie = null;
+            filtro.Termo = null;
+        }
 
-        if (filtro.Termo == FiltroTermoAdotado.Pendente)
-            consulta = consulta.Where(a => a.TermoAssinado == null);
-        else if (filtro.Termo == FiltroTermoAdotado.Anexado)
-            consulta = consulta.Where(a => a.TermoAssinado != null);
+        var consulta = Filtrar();
+
+        // Veio de "Voltar para a adoção" (detalhes ou edição do animal): vai direto para a página em que essa adoção está
+        // (a conta usa a mesma ordem da lista: quantas adoções vêm antes dela, dividido pelo tamanho da página).
+        if (filtro.Abrir.HasValue)
+        {
+            var alvo = await consulta
+                .Where(a => a.IdAdotado == filtro.Abrir.Value)
+                .Select(a => new { a.IdAdotado, a.DataAdocao })
+                .FirstOrDefaultAsync();
+
+            if (alvo != null)
+            {
+                var antes = await consulta.CountAsync(a =>
+                    a.DataAdocao > alvo.DataAdocao || (a.DataAdocao == alvo.DataAdocao && a.IdAdotado > alvo.IdAdotado));
+                filtro.Pagina = antes / TamanhoPagina + 1;
+            }
+        }
 
         // Adoção mais recente primeiro
         var ordenada = consulta.OrderByDescending(a => a.DataAdocao).ThenByDescending(a => a.IdAdotado);
@@ -108,7 +143,8 @@ public class AdotadosController : AdminBaseController
             TotalGeral = totalGeral,
             TotalFiltrado = totalFiltrado,
             Pagina = pagina,
-            TamanhoPagina = TamanhoPagina
+            TamanhoPagina = TamanhoPagina,
+            AbrirId = filtro.Abrir.HasValue && cards.Any(c => c.IdAdotado == filtro.Abrir.Value) ? filtro.Abrir : null
         });
     }
 

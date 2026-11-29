@@ -121,8 +121,7 @@
     overflow-wrap: anywhere;
 }
 
-.adotado-adotante,
-.adotado-endereco {
+.adotado-adotante {
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -132,8 +131,7 @@
     overflow-wrap: anywhere;
 }
 
-.adotado-adotante small,
-.adotado-endereco small {
+.adotado-adotante small {
     font-size: 12px;
     font-weight: 700;
     opacity: 0.65;
@@ -152,12 +150,6 @@
     margin-right: 4px;
     font-size: 11px;
     color: var(--pink-500);
-}
-
-.adotado-endereco span {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
 }
 
 /* Data e taxa lado a lado (título em cima, valor embaixo) */
