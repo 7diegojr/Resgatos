@@ -29,12 +29,15 @@
 
     var temFotos = Model.Fotos.Count > 0;
     var variasFotos = Model.Fotos.Count > 1;
+
+    // Endereços das fotos, em JSON: o JavaScript usa para trocar a foto pelas setas
+    var fotosJson = System.Text.Json.JsonSerializer.Serialize(Model.Fotos.Select(f => Url.Content("~/" + f)));
 }
 
 <div class="animal-modal-grid">
 
     <!-- ===================== GALERIA ===================== -->
-    <div class="animal-gallery" data-galeria data-indice="0">
+    <div class="animal-gallery" data-galeria data-indice="0" data-nome="@Model.Nome" data-fotos="@fotosJson">
         <div class="animal-gallery-main">
             @if (temFotos)
             {
@@ -56,24 +59,6 @@
                 <div class="animal-gallery-placeholder" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
             }
         </div>
-
-        @if (variasFotos)
-        {
-            <ul class="animal-gallery-thumbs">
-                @for (var i = 0; i < Model.Fotos.Count; i++)
-                {
-                    <li>
-                        <button type="button" data-foto-indice="@i"
-                                data-foto="@Url.Content("~/" + Model.Fotos[i])"
-                                data-alt="Foto @(i + 1) de @Model.Nome"
-                                aria-label="Ver foto @(i + 1) de @Model.Fotos.Count"
-                                aria-current="@(i == 0 ? "true" : "false")">
-                            <img src="@Url.Content("~/" + Model.Fotos[i])" alt="" loading="lazy">
-                        </button>
-                    </li>
-                }
-            </ul>
-        }
     </div>
 
     <!-- ===================== INFORMAÇÕES ===================== -->
@@ -138,9 +123,6 @@
                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                 <span>Quero conhecer @artigo @Model.Nome</span>
             </a>
-            <p class="animal-info-note">
-                Adoções somente em Curitiba.
-            </p>
         </div>
     </div>
 

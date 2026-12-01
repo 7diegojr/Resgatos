@@ -64,6 +64,9 @@ public class AdotadosFiltroViewModel
     public FiltroTermoAdotado? Termo { get; set; }
     public int Pagina { get; set; } = 1;
 
+    // ?abrir=ID: adoção cujo modal de detalhes deve abrir ao carregar a página
+    public int? Abrir { get; set; }
+
     // Parâmetros da URL com o que está aplicado (a página volta para a 1)
     public Dictionary<string, string> ParaRota()
     {
@@ -203,6 +206,9 @@ public class AdotadosIndexViewModel
 {
     public AdotadosFiltroViewModel Filtro { get; set; } = new();
     public List<AdotadoCardViewModel> Adotados { get; set; } = new();
+
+    // Id da adoção que a página abre sozinha (null se não houver ou se não está na página atual)
+    public int? AbrirId { get; set; }
 
     public int TotalGeral { get; set; }
     public int TotalFiltrado { get; set; }

@@ -22,11 +22,21 @@
         (Valor: PorteAnimal.Grande,  Rotulo: "Grande",  Letra: "G")
     };
 
-    var total = Model.Animais.Count;
+    var total = Model.TotalAnimais;   // animais que o filtro encontrou (a página mostra só uma parte)
+
+    // Paginação: os links levam os filtros de agora junto
+    var paginacao = new PaginacaoViewModel
+    {
+        Pagina = Model.Pagina,
+        TotalPaginas = Model.TotalPaginas,
+        LinkPara = p => Url.Action("Adocoes", "Home") + Model.Filtro.QueryString(p)
+    };
 }
 
+<link rel="stylesheet" href="~/css/animal-card.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/adocoes.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/animal-modal.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/paginacao.css" asp-append-version="true">
 
 <h1 class="page-title">Adote um novo amigo!</h1>
 
@@ -194,6 +204,8 @@
                         </article>
                     }
                 </div>
+
+                <partial name="_Paginacao" model="paginacao" />
             }
             else if (Model.Filtro.TemFiltroAtivo)
             {
@@ -225,7 +237,9 @@
 </section>
 
 <!-- ===================== MODAL DE DETALHES (fica fora da lista: os filtros não o recriam) ===================== -->
-<dialog class="animal-modal" id="animal-modal" aria-label="Detalhes do animal">
+<!-- data-detalhes-base: endereço usado para abrir o modal pelo link da Home (/Home/Adocoes?abrir=ID) -->
+<dialog class="animal-modal" id="animal-modal" aria-label="Detalhes do animal"
+        data-detalhes-base="@Url.Action("DetalhesAnimal", "Home")">
     <button type="button" class="animal-modal-close" data-fechar-modal aria-label="Fechar detalhes">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
     </button>

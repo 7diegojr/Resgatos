@@ -106,7 +106,23 @@ footer {
 .fa-whatsapp {
     font-size: 16px;
 }
+/* Item do rodapé que é botão (e-mail: clicar copia): tira o visual de botão do navegador */
+.footer-copy {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.footer-copy:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
 a.footer-contact-item span:hover,
+.footer-copy:hover span,
 .footer-menu-list a:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -122,11 +138,13 @@ a.footer-contact-item span:hover,
     padding: 10px 16px;
     font-size: 15px;
     font-weight: 700;
+    text-decoration: none;   /* agora é um link <a> */
     cursor: pointer;
     transition: transform 0.3s, background-color 0.3s;
 }
 
 .footer-donate-btn:hover {
+    color: var(--blue-700);   /* o Bootstrap muda a cor dos links no hover */
     transform: translateY(-2px);
 }
 
@@ -138,4 +156,99 @@ a.footer-contact-item span:hover,
     text-align: center;
     color: rgba(255, 255, 255, 0.7);
     font-size: 14px;
+}
+
+/* ============ AVISO RÁPIDO (toast): "Chave PIX copiada!", "E-mail copiado!" ============
+   Mesmo visual do aviso do painel. O site.js cria o aviso dentro de .site-toast-area. */
+.site-toast-area {
+    position: fixed;
+    top: 24px;    /* mesma posição do aviso do painel (fica por cima do cabeçalho) */
+    right: 24px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(440px, calc(100% - 32px));
+    pointer-events: none;   /* a área não bloqueia cliques; só o aviso em si */
+}
+
+.site-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 14px 18px;
+    border: var(--border-soft);
+    border-left: 5px solid #2f8f5b;
+    border-radius: 14px;
+    background-color: var(--white);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--blue-700) 18%, transparent);
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    animation: site-toast-entrar 0.35s ease;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.site-toast > i:first-child {
+    font-size: 20px;
+    color: #2f8f5b;
+}
+
+.site-toast-erro {
+    border-left-color: #b84050;
+}
+
+.site-toast-erro > i:first-child {
+    color: #b84050;
+}
+
+.site-toast.is-saindo {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+.site-toast-fechar {
+    margin-left: 4px;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--blue-700);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.site-toast-fechar:hover {
+    background-color: color-mix(in srgb, var(--blue-700) 10%, transparent);
+}
+
+.site-toast-fechar:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+/* Entra da direita para a esquerda, sem mudar a opacidade */
+@keyframes site-toast-entrar {
+    from { transform: translateX(calc(100% + 24px)); }
+    to   { transform: none; }
+}
+
+@media (max-width: 575px) {
+    .site-toast-area {
+        top: 16px;
+        right: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-toast {
+        animation: none;
+    }
 }

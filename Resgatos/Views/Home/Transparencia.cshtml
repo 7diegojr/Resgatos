@@ -27,17 +27,22 @@
         (Valor: OrdenacaoTransparencia.MenorValor,   Rotulo: "Menor valor")
     };
 
-    var total = Model.Lancamentos.Count;
+    var total = Model.QuantidadeFiltrada;   // gastos que o filtro encontrou (a página mostra só uma parte)
     var temLancamentos = Model.QuantidadeGeral > 0;
+
+    // Paginação: os links levam os filtros de agora junto
+    var paginacao = new PaginacaoViewModel
+    {
+        Pagina = Model.Pagina,
+        TotalPaginas = Model.TotalPaginas,
+        LinkPara = p => Url.Action("Transparencia", "Home") + Model.Filtro.QueryString(p)
+    };
 }
 
 <link rel="stylesheet" href="~/css/transparencia.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/paginacao.css" asp-append-version="true">
 
 <h1 class="page-title">Como cuidamos da sua doação?</h1>
-<p class="page-intro">
-    O Resgatos é um projeto pequeno e voluntário, mantido com a ajuda de quem acredita no nosso trabalho.
-    Por isso, mostramos aqui cada gasto que fizemos, com data, valor e comprovante.
-</p>
 
 @if (temLancamentos)
 {
@@ -47,23 +52,24 @@
             <li class="summary-stat summary-stat-main">
                 <span class="summary-stat-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span>
                 <span class="summary-stat-value">@Model.TotalMes.ToReais()</span>
-                <span class="summary-stat-label">gastos em @Model.MesReferencia.ToMes()</span>
+                <span class="summary-stat-label">Gastos em @Model.MesReferencia.ToMes()</span>
             </li>
             <li class="summary-stat">
                 <span class="summary-stat-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>
                 <span class="summary-stat-value">@Model.QuantidadeMes</span>
-                <span class="summary-stat-label">@(Model.QuantidadeMes == 1 ? "gasto registrado" : "gastos registrados") em @Model.MesReferencia.ToMes()</span>
+                <span class="summary-stat-label">@(Model.QuantidadeMes == 1 ? "Gasto registrado" : "Gastos registrados") em @Model.MesReferencia.ToMes()</span>
             </li>
             <li class="summary-stat">
                 <span class="summary-stat-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
-                <span class="summary-stat-value">@Model.UltimaData.Value.ToDataBr()</span>
-                <span class="summary-stat-label">último gasto lançado</span>
+                @* A fonte do título (Coiny) desenha a barra "/" torta, parecida com "\": as barras usam a fonte do texto *@
+                @{ var dataUltimo = Model.UltimaData.Value.ToDataBr().Split('/'); }
+                <span class="summary-stat-value">@dataUltimo[0]<span class="summary-stat-barra">/</span>@dataUltimo[1]<span class="summary-stat-barra">/</span>@dataUltimo[2]</span>
+                <span class="summary-stat-label">Último gasto publicado</span>
             </li>
         </ul>
 
         <div class="breakdown">
             <h2 class="section-title">Em que usamos os recursos</h2>
-            <p class="breakdown-note">Soma de todos os gastos registrados até hoje.</p>
 
             <ul class="breakdown-list">
                 @foreach (var item in Model.PorCategoria)
@@ -98,7 +104,6 @@
 <section class="expenses" id="gastos">
     <div class="expenses-header">
         <h2 class="section-title">Gastos e comprovantes</h2>
-        <p class="expenses-count" id="gastos-contagem" aria-live="polite">@(total == 0 ? "" : total + (total == 1 ? " gasto" : " gastos") + " · " + Model.TotalFiltrado.ToReais())</p>
     </div>
 
     @if (temLancamentos)
@@ -116,6 +121,12 @@
             </div>
 
             <div class="expense-filters-side">
+                <button type="button" class="filters-clear" id="gastos-limpar" data-limpar-filtros
+                        hidden="@(!Model.Filtro.TemFiltroAtivo)">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Limpar</span>
+                </button>
+
                 <div class="expense-select">
                     <label for="gastos-periodo" class="visually-hidden">Período</label>
                     <i class="fa-regular fa-calendar" aria-hidden="true"></i>
@@ -137,12 +148,6 @@
                         }
                     </select>
                 </div>
-
-                <button type="button" class="filters-clear" id="gastos-limpar" data-limpar-filtros
-                        hidden="@(!Model.Filtro.TemFiltroAtivo)">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    <span>Limpar</span>
-                </button>
             </div>
 
             <!-- Só aparece se o JavaScript estiver desligado (com JS, o filtro é aplicado ao clicar) -->
@@ -205,6 +210,8 @@
                     </article>
                 }
             </div>
+
+            <partial name="_Paginacao" model="paginacao" />
         }
         else if (Model.Filtro.TemFiltroAtivo)
         {
@@ -242,5 +249,7 @@
 </dialog>
 
 @section Scripts {
+    <!-- Caixa de seleção própria (a mesma do painel): troca os <select> de período e ordenação -->
+    <script src="~/js/admin/custom-select.js" asp-append-version="true"></script>
     <script src="~/js/transparencia.js" asp-append-version="true"></script>
 }

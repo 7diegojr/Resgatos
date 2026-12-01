@@ -1,0 +1,56 @@
+/* ============ PAGINAÇÃO (páginas públicas: Adoções e Transparência) ============
+   Mesmo visual da paginação do painel. As classes são .pager-* (e não .page-link/.pagination)
+   para não esbarrar nas classes de mesmo nome do Bootstrap. */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 32px;
+    font-family: var(--font);
+}
+
+.pager-link {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--blue-700) 8%, transparent);
+    color: var(--blue-700);
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a.pager-link:hover {
+    background-color: var(--blue-700);
+    color: var(--white);
+}
+
+a.pager-link:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+/* Página atual */
+.pager-link.is-current {
+    background-color: var(--pink-500);
+    color: var(--blue-700);
+}
+
+.pager-gap {
+    padding: 0 2px;
+    color: var(--blue-700);
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pager-link {
+        transition: none;
+    }
+}

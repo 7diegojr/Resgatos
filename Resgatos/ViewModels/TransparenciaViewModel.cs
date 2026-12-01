@@ -27,12 +27,25 @@ public class TransparenciaFiltroViewModel
     public List<CategoriaTransparencia> Categorias { get; set; } = new();
     public PeriodoTransparencia Periodo { get; set; } = PeriodoTransparencia.Todos;
     public OrdenacaoTransparencia Ordem { get; set; } = OrdenacaoTransparencia.MaisRecentes;
+    public int Pagina { get; set; } = 1;
 
     // "Algo diferente do padrão": é o que decide se o botão "Limpar" aparece
     public bool TemFiltroAtivo =>
         Categorias.Count > 0
         || Periodo != PeriodoTransparencia.Todos
         || Ordem != OrdenacaoTransparencia.MaisRecentes;
+
+    // Query string com os filtros de agora + a página pedida (usada nos links da paginação).
+    // Categorias repetem o nome (?categorias=A&categorias=B), igual ao que o formulário envia.
+    public string QueryString(int pagina)
+    {
+        var partes = new List<string>();
+        partes.AddRange(Categorias.Select(c => "categorias=" + c));
+        if (Periodo != PeriodoTransparencia.Todos) partes.Add("periodo=" + Periodo);
+        if (Ordem != OrdenacaoTransparencia.MaisRecentes) partes.Add("ordem=" + Ordem);
+        if (pagina > 1) partes.Add("pagina=" + pagina);
+        return partes.Count == 0 ? "" : "?" + string.Join("&", partes);
+    }
 }
 
 // Um lançamento (card) da lista.
@@ -60,9 +73,14 @@ public class TransparenciaViewModel
 {
     public TransparenciaFiltroViewModel Filtro { get; set; } = new();
 
-    // Lista (respeita o filtro)
+    // Lista (respeita o filtro): só os gastos da página atual
     public List<TransparenciaItemViewModel> Lancamentos { get; set; } = new();
-    public decimal TotalFiltrado { get; set; }
+    public decimal TotalFiltrado { get; set; }          // soma em R$ de TODOS os gastos filtrados (não só da página)
+    public int QuantidadeFiltrada { get; set; }         // quantos gastos o filtro encontrou (não só da página)
+
+    // Paginação
+    public int Pagina { get; set; } = 1;
+    public int TotalPaginas { get; set; } = 1;
 
     // Cards do topo: total e quantidade do MÊS ATUAL (não mudam com o filtro)
     public DateTime MesReferencia { get; set; }

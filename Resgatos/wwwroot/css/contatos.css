@@ -18,7 +18,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     padding: 32px;
     border-radius: 24px;
     background-color: var(--white);
@@ -38,11 +38,13 @@
     font-size: 22px;
 }
 
-.fa-whatsapp {
+/* Ajuste de tamanho dos ícones de marca, SÓ dentro dos cards de canais.
+   (Sem o .channel-icon na frente, a regra valia para a página inteira e aumentava os ícones do rodapé.) */
+.channel-icon .fa-whatsapp {
     font-size: 27px;
 }
 
-.fa-instagram {
+.channel-icon .fa-instagram {
     font-size: 26px;
     margin: 2px 1px 0 0;
 }
@@ -52,7 +54,7 @@
     font-size: 17px;
     font-weight: 800;
     color: var(--blue-700);
-    margin-bottom: 4px;
+    margin-bottom: 1px;
 }
 
 .channel-info p {
@@ -91,8 +93,13 @@
 }
 
 /* Duas colunas: perguntas (60%) + bloco lateral (40%).
-   O bloco lateral tem altura fixa = altura de todas as perguntas fechadas. */
+   O bloco lateral tem altura fixa = altura de todas as perguntas fechadas, então abrir uma
+   resposta não muda a altura dele. Se adicionar ou tirar perguntas, só mude --faq-itens. */
 .faq-layout {
+    --faq-itens: 7;            /* quantidade de perguntas */
+    --faq-item-altura: 66px;   /* 64px do título + 2px das bordas */
+    --faq-espaco: 14px;        /* gap do .faq-content */
+
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;       /* o bloco lateral NÃO estica junto com as perguntas */
@@ -174,6 +181,11 @@
     margin: 0;
 }
 
+/* Respostas com mais de um parágrafo: o espaço entre eles é menor que o do fim da resposta */
+.faq-item p:not(:last-of-type) {
+    padding-bottom: 12px;
+}
+
 .faq-item p a {
     color: var(--pink-500);
     font-weight: 700;
@@ -204,9 +216,12 @@
 }
 
 /* ---- Bloco lateral (usado no FAQ e no formulário) ---- */
-.faq-aside {
-    height: 548px;
+/* No FAQ: altura = todas as perguntas fechadas + os espaços entre elas */
+.faq-layout .faq-aside {
+    height: calc(var(--faq-itens) * var(--faq-item-altura) + (var(--faq-itens) - 1) * var(--faq-espaco));
+}
 
+.faq-aside {
     position: relative;
     overflow: hidden;   /* corta a parte de baixo do gato */
     padding: 32px;
@@ -501,7 +516,7 @@
 .form-actions {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .form-submit {

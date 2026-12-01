@@ -10,6 +10,10 @@ namespace Resgatos.Controllers;
 
 public class HomeController : Controller
 {
+    // 3 cards por linha x 3 linhas
+    private const int AnimaisPorPagina = 9;
+    private const int GastosPorPagina = 9;
+
     private readonly AppDbContext _context;
 
     public HomeController(AppDbContext context)
@@ -17,9 +21,34 @@ public class HomeController : Controller
         _context = context;
     }
 
-    public IActionResult Index()
+    // Quantos animais entram no carrossel da Home
+    private const int AnimaisNoCarrossel = 12;
+
+    public async Task<IActionResult> Index()
     {
-        return View();
+        // Carrossel "Conheça nossos gatinhos": os gatos disponíveis que chegaram mais recentemente.
+        // (Para incluir os cães, é só tirar a condição de Especie.)
+        var animais = await _context.Animais
+            .AsNoTracking()
+            .Where(a => a.Status == StatusAnimal.Disponivel && a.Especie == EspecieAnimal.Gato)
+            .OrderByDescending(a => a.CriadoEm)
+            .ThenByDescending(a => a.IdAnimal)
+            .Take(AnimaisNoCarrossel)
+            .Select(a => new AnimalCardViewModel
+            {
+                IdAnimal = a.IdAnimal,
+                Nome = a.Nome,
+                Especie = a.Especie,
+                // Foto de capa; se nenhuma foi marcada como capa, usa a primeira
+                FotoCapa = a.Fotos
+                    .OrderByDescending(f => f.Capa)
+                    .ThenBy(f => f.IdAnimalFoto)
+                    .Select(f => f.Foto)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        return View(animais);
     }
 
     public IActionResult Sobre()
@@ -47,8 +76,19 @@ public class HomeController : Controller
         if (filtro.Portes.Count > 0)
             consulta = consulta.Where(a => filtro.Portes.Contains(a.Porte));
 
+        // Total já filtrado (alimenta o "X animais disponíveis" e a paginação)
+        var totalAnimais = await consulta.CountAsync();
+
+        // Página fora do intervalo (ex.: ?pagina=99) volta para a última existente
+        var totalPaginas = Math.Max(1, (int)Math.Ceiling(totalAnimais / (double)AnimaisPorPagina));
+        var pagina = Math.Clamp(filtro.Pagina, 1, totalPaginas);
+        filtro.Pagina = pagina;
+
         var animais = await consulta
             .OrderBy(a => a.Nome)
+            .ThenBy(a => a.IdAnimal)   // desempate: sem ele, animais com o mesmo nome podem repetir/sumir entre páginas
+            .Skip((pagina - 1) * AnimaisPorPagina)
+            .Take(AnimaisPorPagina)
             .Select(a => new AnimalCardViewModel
             {
                 IdAnimal = a.IdAnimal,
@@ -70,7 +110,14 @@ public class HomeController : Controller
         foreach (var animal in animais)
             animal.LinkWhatsApp = WhatsAppHelper.LinkConhecerAnimal(animal);
 
-        return View(new AdocoesViewModel { Filtro = filtro, Animais = animais });
+        return View(new AdocoesViewModel
+        {
+            Filtro = filtro,
+            Animais = animais,
+            TotalAnimais = totalAnimais,
+            Pagina = pagina,
+            TotalPaginas = totalPaginas
+        });
     }
 
     // Detalhes de um animal. Devolve só o miolo do modal (partial), que o JavaScript
@@ -185,12 +232,23 @@ public class HomeController : Controller
         IQueryable<Transparencia> ordenada = filtro.Ordem switch
         {
             OrdenacaoTransparencia.MaisAntigos => consulta.OrderBy(t => t.Data).ThenBy(t => t.IdTransparencia),
-            OrdenacaoTransparencia.MaiorValor  => consulta.OrderByDescending(t => t.Valor).ThenByDescending(t => t.Data),
-            OrdenacaoTransparencia.MenorValor  => consulta.OrderBy(t => t.Valor).ThenByDescending(t => t.Data),
+            OrdenacaoTransparencia.MaiorValor  => consulta.OrderByDescending(t => t.Valor).ThenByDescending(t => t.Data).ThenByDescending(t => t.IdTransparencia),
+            OrdenacaoTransparencia.MenorValor  => consulta.OrderBy(t => t.Valor).ThenByDescending(t => t.Data).ThenByDescending(t => t.IdTransparencia),
             _                                  => consulta.OrderByDescending(t => t.Data).ThenByDescending(t => t.IdTransparencia)
         };
 
+        // Total e soma de TODOS os gastos filtrados (a página mostra só uma parte deles)
+        var quantidadeFiltrada = await ordenada.CountAsync();
+        var valorFiltrado = await ordenada.SumAsync(t => (decimal?)t.Valor) ?? 0m;
+
+        // Página fora do intervalo (ex.: ?pagina=99) volta para a última existente
+        var totalPaginas = Math.Max(1, (int)Math.Ceiling(quantidadeFiltrada / (double)GastosPorPagina));
+        var pagina = Math.Clamp(filtro.Pagina, 1, totalPaginas);
+        filtro.Pagina = pagina;
+
         var lancamentos = await ordenada
+            .Skip((pagina - 1) * GastosPorPagina)
+            .Take(GastosPorPagina)
             .Select(t => new TransparenciaItemViewModel
             {
                 IdTransparencia = t.IdTransparencia,
@@ -207,7 +265,10 @@ public class HomeController : Controller
         {
             Filtro = filtro,
             Lancamentos = lancamentos,
-            TotalFiltrado = lancamentos.Sum(l => l.Valor),
+            TotalFiltrado = valorFiltrado,
+            QuantidadeFiltrada = quantidadeFiltrada,
+            Pagina = pagina,
+            TotalPaginas = totalPaginas,
             MesReferencia = inicioMes,
             TotalMes = totalMes,
             QuantidadeMes = quantidadeMes,

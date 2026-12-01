@@ -10,18 +10,6 @@
     scroll-margin-top: 100px; /* compensa o header fixo */
 }
 
-/* Texto de abertura, logo abaixo do título da página */
-.page-intro {
-    max-width: 680px;
-    margin: 14px auto 0;
-    padding: 0 20px;
-    text-align: center;
-    font-size: 17px;
-    line-height: 1.5;
-    color: var(--blue-700);
-    opacity: 0.8;
-}
-
 /* ============ RESUMO ============ */
 .summary {
     display: flex;
@@ -65,8 +53,15 @@
 .summary-stat-value {
     font-family: var(--font-title);
     font-size: 30px;
-    line-height: 1.15;
+    line-height: 0.9;
     color: var(--blue-700);
+}
+
+/* Barras da data: a fonte do título (Coiny) as desenha tortas, então usam a fonte do texto */
+.summary-stat-barra {
+    font-family: var(--font-body);
+    font-weight: 700;
+    margin: 0 1px;
 }
 
 .summary-stat-label {
@@ -92,12 +87,6 @@
 }
 
 /* ---- Em que usamos os recursos ---- */
-.breakdown-note {
-    margin: -8px 0 16px;
-    font-size: 15px;
-    color: var(--blue-700);
-    opacity: 0.8;
-}
 
 .breakdown-list {
     list-style: none;
@@ -191,14 +180,6 @@
     margin-bottom: 0;
 }
 
-.expenses-count {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--blue-700);
-    opacity: 0.8;
-    margin: 0;
-}
-
 /* ---- Filtro por categoria (pílulas, igual aos filtros de Adoções) ---- */
 .expense-filters {
     display: flex;
@@ -215,12 +196,15 @@
     gap: 8px;
 }
 
-/* Lado direito: período, ordenação e "Limpar" */
+/* Lado direito: "Limpar", período e ordenação. Sempre colado na direita (o "Limpar" vem primeiro:
+   mesmo escondido ele ocupa espaço, e assim não empurra as caixas para longe da borda) */
 .expense-filters-side {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
+    margin-left: auto;   /* se o bloco descer para a linha de baixo, continua na direita */
 }
 
 /* Só para leitores de tela: o ícone ao lado já mostra visualmente o que o campo faz */
@@ -233,28 +217,33 @@
     white-space: nowrap;
 }
 
-/* ---- Selects (período e ordenação), com o mesmo visual das pílulas ---- */
+/* ---- Selects (período e ordenação), com o mesmo visual das pílulas ----
+   O custom-select.js troca cada <select> por uma caixa própria (a mesma do painel e de Contatos). */
 .expense-select {
     position: relative;
+    width: 184px;   /* largura fixa: o texto escolhido não muda o tamanho nem desloca as caixas */
 }
 
 .expense-select > i {
     position: absolute;
     top: 50%;
     left: 14px;
+    z-index: 1;             /* fica por cima da caixa */
     transform: translateY(-50%);
     font-size: 14px;
     color: var(--blue-700);
-    pointer-events: none;   /* o clique passa para o select */
+    pointer-events: none;   /* o clique passa para a caixa */
 }
 
-.expense-select select {
+/* Plano B (JavaScript desligado): o <select> do navegador, no mesmo visual das pílulas.
+   Com o JS ligado ele fica escondido dentro do .form-select-wrapper, e esta regra não o alcança. */
+.expense-select > select {
     appearance: none;
+    width: 100%;
     padding: 8px 36px 8px 38px;
     border: 1.5px solid var(--blue-700);
     border-radius: 10px;
     background-color: var(--white);
-    /* setinha à direita (SVG embutido, na cor azul do projeto) */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232d4772' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
@@ -266,9 +255,113 @@
     cursor: pointer;
 }
 
-.expense-select select:focus-visible {
-    outline: 3px solid var(--pink-500);
+/* Caixa própria */
+.expense-select .form-select-wrapper {
+    position: relative;
+}
+
+.expense-select .form-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px 8px 38px;   /* 38px à esquerda: espaço do ícone */
+    border: 1.5px solid var(--blue-700);
+    border-radius: 10px;
+    background-color: var(--white);
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Se um texto não couber, termina em "…" em vez de quebrar a caixa */
+.expense-select .form-select-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.expense-select .form-select-trigger i {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--blue-700);
+    transition: transform 0.25s ease;
+}
+
+/* Aberta: a seta vira para cima. Sem contorno rosa: a borda continua azul. */
+.expense-select .form-select-wrapper.is-open .form-select-trigger i {
+    transform: rotate(180deg);
+}
+
+/* Só quem navega pelo teclado vê o foco (clicar com o mouse não mostra nada) */
+.expense-select .form-select-trigger:focus-visible {
+    outline: 2px solid var(--blue-700);
     outline-offset: 2px;
+}
+
+.expense-select .form-select-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    list-style: none;
+    background-color: var(--white);
+    border: var(--border-soft);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--blue-700) 15%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.expense-select .form-select-wrapper.is-open .form-select-list {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.expense-select .form-select-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue-700);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.expense-select .form-select-list li i {
+    display: none;
+    font-size: 12px;
+    color: var(--pink-500);
+}
+
+.expense-select .form-select-list li:hover,
+.expense-select .form-select-list li.is-active {
+    background-color: color-mix(in srgb, var(--blue-700) 5%, transparent);
+}
+
+.expense-select .form-select-list li[aria-selected="true"] {
+    font-weight: 800;
+}
+
+.expense-select .form-select-list li[aria-selected="true"] i {
+    display: block;
 }
 
 /* A caixinha de marcar fica invisível (mas continua acessível pelo teclado);
@@ -628,7 +721,8 @@ html.foto-aberta {
 /* Respeita quem prefere menos movimento (fica no fim para vencer as regras acima) */
 @media (prefers-reduced-motion: reduce) {
     .filter-option label,
-    .expense-select select,
+    .expense-select .form-select-list,
+    .expense-select .form-select-trigger i,
     .expense-button,
     .expense-card,
     .expense-card-zoom,

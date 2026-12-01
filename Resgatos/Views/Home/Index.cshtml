@@ -1,7 +1,9 @@
-﻿@{
+﻿@model List<AnimalCardViewModel>
+@{
     ViewData["Title"] = "Início";
 }
 
+<link rel="stylesheet" href="~/css/animal-card.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
 
 <section class="hero">
@@ -9,8 +11,9 @@
         <h1>Adote e leve para casa um <strong>amor</strong> para a vida inteira</h1>
         <p>Um projeto social de resgate e reabilitação de gatinhos nas ruas de Curitiba, com muito carinho, cuidado, proteção e amor.</p>
         <div class="hero-content-buttons">
-            <button class="btn-pill btn-pill-blue">Preencher formulário</button>
-            <button class="btn-pill btn-pill-outline">Conhecer animais</button>
+            <a asp-controller="Home" asp-action="Adocoes" class="btn-pill btn-pill-blue">Conhecer animais</a>
+            <a href="https://wa.me/55419849723090?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20conversar%20com%20voc%C3%AAs."
+               target="_blank" rel="noopener" class="btn-pill btn-pill-outline">Fale com a gente</a>
         </div>
     </div>
 
@@ -23,7 +26,7 @@
     <div class="sobre-content">
         <h2>Sobre Nós</h2>
         <p class="text-body">Somos um projeto dedicado ao resgate e cuidado de gatos em situação de abandono, promovendo proteção, saúde e adoção responsável. Conheça nossa história e descubra como tudo começou!</p>
-        <button class="btn-pill btn-pill-pink">Conheça nossa história</button>
+        <a asp-controller="Home" asp-action="Sobre" class="btn-pill btn-pill-pink">Conheça nossa história</a>
     </div>
 
     <div class="sobre-image">
@@ -50,7 +53,7 @@
     <div class="doacoes-content">
         <h2>Apoie o Resgatos</h2>
         <p class="text-body">Sua ajuda faz a diferença na vida de muitos gatinhos! Com sua contribuição, você fortalece nosso importante trabalho diário de resgate, cuidado e proteção dos animais.</p>
-        <button class="btn-pill btn-pill-pink">Saiba como doar</button>
+        <a asp-controller="Home" asp-action="Doacoes" class="btn-pill btn-pill-pink">Saiba como doar</a>
     </div>
 </section>
 
@@ -59,48 +62,57 @@
 
         <h2 class="cats-title">Conheça nossos gatinhos</h2>
 
-        <div class="cats-carousel">
+        @if (Model.Count > 0)
+        {
+            <!-- Carrossel: o home.js faz ele andar sozinho (pausa com o mouse em cima) e liga as setas. -->
+            <div class="cats-carousel" data-carrossel role="region" aria-roledescription="carrossel" aria-label="Gatinhos para adoção">
 
-            <button class="cats-arrow cats-arrow-left" aria-label="Gato anterior">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
+                <button type="button" class="cats-arrow cats-arrow-left" data-carrossel-esquerda aria-label="Mover os gatinhos para a esquerda">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
 
-            <div class="cats-cards">
+                <div class="cats-viewport" data-carrossel-janela>
+                    <div class="cats-track" data-carrossel-faixa>
+                        @foreach (var animal in Model)
+                        {
+                            <!-- Mesmo card da página de Adoções, só com foto e nome.
+                                 O link cobre o card inteiro (ver .animal-card-open::after) e abre o modal do animal na página de Adoções. -->
+                            <article class="animal-card">
+                                <div class="animal-card-image">
+                                    @if (!string.IsNullOrEmpty(animal.FotoCapa))
+                                    {
+                                        <img src="@Url.Content("~/" + animal.FotoCapa)" alt="Foto de @animal.Nome" loading="lazy">
+                                    }
+                                    else
+                                    {
+                                        <div class="animal-card-placeholder" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
+                                    }
+                                </div>
 
-                <article class="cat-card">
-                    <div class="cat-card-image"></div>
-
-                    <div class="cat-card-content">
-                        <h3>Nome do gato</h3>
+                                <div class="animal-card-body">
+                                    <h3 class="animal-card-name">
+                                        <a class="animal-card-open" asp-controller="Home" asp-action="Adocoes" asp-route-abrir="@animal.IdAnimal"
+                                           aria-label="Ver detalhes de @animal.Nome">@animal.Nome</a>
+                                    </h3>
+                                </div>
+                            </article>
+                        }
                     </div>
-                </article>
+                </div>
 
-                <article class="cat-card">
-                    <div class="cat-card-image"></div>
-
-                    <div class="cat-card-content">
-                        <h3>Nome do gato</h3>
-                    </div>
-                </article>
-
-                <article class="cat-card">
-                    <div class="cat-card-image"></div>
-
-                    <div class="cat-card-content">
-                        <h3>Nome do gato</h3>
-                    </div>
-                </article>
-
+                <button type="button" class="cats-arrow cats-arrow-right" data-carrossel-direita aria-label="Mover os gatinhos para a direita">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
+        }
+        else
+        {
+            <p class="cats-empty">No momento não temos gatinhos disponíveis. Acompanhe o nosso Instagram para saber quando novos bichinhos chegarem!</p>
+        }
 
-            <button class="cats-arrow cats-arrow-right" aria-label="Próximo gato">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-        </div>
-
-        <button class="btn-pill btn-pill-pink cats-button">
+        <a asp-controller="Home" asp-action="Adocoes" class="btn-pill btn-pill-pink cats-button">
             Ver todos os gatinhos
-        </button>
+        </a>
 
     </div>
 </section>
@@ -112,28 +124,32 @@
         <div class="process-cards">
 
             <article class="process-card">
-                <i class="fa-solid fa-heart process-card-icon" aria-hidden="true"></i>
-                <h3 class="process-card-title">Lorem ipsum dolor sit</h3>
-                <p class="process-card-description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Nulla atque sapiente fuga aut cupiditate at, numquam cum animi debitis rerum officia consequuntur.</p>
+                <i class="fa-solid fa-hand-holding-heart process-card-icon" aria-hidden="true"></i>
+                <h3 class="process-card-title">Resgate e acolhimento</h3>
+                <p class="process-card-description">Acolhemos gatinhos em situação de abandono ou vulnerabilidade, avaliando cada caso com carinho. Eles recebem abrigo, alimentação e atenção desde o primeiro dia, num ambiente seguro.</p>
             </article>
 
             <article class="process-card">
-                <i class="fa-solid fa-heart process-card-icon" aria-hidden="true"></i>
-                <h3 class="process-card-title">Lorem ipsum dolor sit</h3>
-                <p class="process-card-description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Nulla atque sapiente fuga aut cupiditate at, numquam cum animi debitis rerum officia consequuntur.</p>
+                <i class="fa-solid fa-kit-medical process-card-icon" aria-hidden="true"></i>
+                <h3 class="process-card-title">Cuidado e saúde</h3>
+                <p class="process-card-description">Cada gatinho recebe acompanhamento veterinário e tratamento quando precisa. Se necessário, a castração, vacina, exames e medicamentos são custeados pela taxa de adoção.</p>
             </article>
 
             <article class="process-card">
-                <i class="fa-solid fa-heart process-card-icon" aria-hidden="true"></i>
-                <h3 class="process-card-title">Lorem ipsum dolor sit</h3>
-                <p class="process-card-description">Lorem ipsum dolor sit amet consectetur adipisicing elit. Nulla atque sapiente fuga aut cupiditate at, numquam cum animi debitis rerum officia consequuntur.</p>
+                <i class="fa-solid fa-house-chimney process-card-icon" aria-hidden="true"></i>
+                <h3 class="process-card-title">Adoção responsável</h3>
+                <p class="process-card-description">O interessado responde a um questionário e conversa com nossa equipe. Após a aprovação, assinamos o termo de adoção e combinamos a chegada do gatinho à nova família.</p>
             </article>
 
         </div>
 
-        <button class="btn-pill btn-pill-pink process-button">
+        <a asp-controller="Home" asp-action="Contatos" class="btn-pill btn-pill-pink process-button">
             Alguma dúvida? Entre em contato
-        </button>
+        </a>
 
     </div>
 </section>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

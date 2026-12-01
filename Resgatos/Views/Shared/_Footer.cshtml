@@ -5,23 +5,23 @@
             <a class="footer-logo" asp-area="" asp-controller="Home" asp-action="Index">
                 <img src="~/img/layout/logo.png" alt="Resgatos">
             </a>
-            <button class="footer-donate-btn" type="button">
-                <i class="fa-solid fa-heart"></i>
+            <a class="footer-donate-btn" asp-area="" asp-controller="Home" asp-action="Doacoes">
+                <i class="fa-solid fa-heart" aria-hidden="true"></i>
                 <span>Doe aqui e mude uma vidinha!</span>
-            </button>
+            </a>
         </div>
 
         <div class="footer-social">
             <h3 class="footer-heading">Nos siga nas Redes Sociais!</h3>
-            <a class="footer-contact-item" href="#" target="_blank">
+            <a class="footer-contact-item" href="https://www.instagram.com/resgatoscwb/" target="_blank" rel="noopener noreferrer">
                 <i class="fa-brands fa-instagram"></i>
                 <span>Instagram</span>
             </a>
-            <a class="footer-contact-item" href="#" target="_blank">
+            <a class="footer-contact-item" href="https://www.facebook.com/resgatoscwb/" target="_blank" rel="noopener noreferrer">
                 <i class="fa-brands fa-facebook-f"></i>
                 <span>Facebook</span>
             </a>
-            <a class="footer-contact-item" href="#" target="_blank">
+            <a class="footer-contact-item" href="https://www.tiktok.com/@@resgatoscwb" target="_blank" rel="noopener noreferrer">
                 <i class="fa-brands fa-tiktok"></i>
                 <span>TikTok</span>
             </a>
@@ -32,12 +32,13 @@
             <div class="footer-menu-columns">
                 <ul class="footer-menu-list">
                     <li><a asp-area="" asp-controller="Home" asp-action="Index">Início</a></li>
-                    <li><a asp-area="" asp-controller="Adocoes" asp-action="Index">Adoções</a></li>
-                    <li><a asp-area="" asp-controller="Doacoes" asp-action="Index">Doações</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Adocoes">Adoções</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Doacoes">Doações</a></li>
                 </ul>
                 <ul class="footer-menu-list">
-                    <li><a asp-area="" asp-controller="SobreNos" asp-action="Index">Sobre nós</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Sobre">Sobre nós</a></li>
                     <li><a asp-area="" asp-controller="Home" asp-action="Transparencia">Transparência</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Contatos">Contatos</a></li>
                 </ul>
             </div>
         </div>
@@ -48,10 +49,12 @@
                 <i class="fa-solid fa-location-dot"></i>
                 Curitiba - PR
             </span>
-            <a class="footer-contact-item" href="mailto:anadavidpires@icloud.com" target="_blank">
-                <i class="fa-solid fa-envelope"></i>
-                <span>anadavidpires@icloud.com</span>
-            </a>
+            <!-- Clicar copia o e-mail (o site.js mostra o aviso "E-mail copiado!") -->
+            <button type="button" class="footer-contact-item footer-copy" data-copiar="anadavidpires@@icloud.com"
+                    data-copiar-aviso="E-mail copiado!" aria-label="Copiar e-mail anadavidpires@@icloud.com" title="Clique para copiar">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                <span>anadavidpires@@icloud.com</span>
+            </button>
             <a class="footer-contact-item" href="https://wa.me/554184723090" target="_blank">
                 <i class="fa-brands fa-whatsapp"></i>
                 <span>(41) 8472-3090</span>

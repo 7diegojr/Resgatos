@@ -1,4 +1,5 @@
-// Copia a chave PIX ao clicar no botão do card de Doação por PIX
+// Copia a chave PIX ao clicar no botão do card de Doação por PIX e avisa que copiou.
+// (Resgatos.copiarTexto e Resgatos.mostrarAviso vêm do site.js, carregado em todas as páginas.)
 document.addEventListener("DOMContentLoaded", function () {
     var button = document.querySelector(".copy-pix");
     if (!button) return;
@@ -6,19 +7,12 @@ document.addEventListener("DOMContentLoaded", function () {
     button.addEventListener("click", function () {
         var key = document.querySelector(".pix-value strong").textContent.trim();
 
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(key);
-            return;
-        }
-
-        // Fallback para quando o site não estiver em HTTPS/localhost
-        var field = document.createElement("textarea");
-        field.value = key;
-        field.style.position = "fixed";
-        field.style.opacity = "0";
-        document.body.appendChild(field);
-        field.select();
-        document.execCommand("copy");
-        document.body.removeChild(field);
+        Resgatos.copiarTexto(key).then(function (copiou) {
+            if (copiou) {
+                Resgatos.mostrarAviso("Chave PIX copiada!");
+            } else {
+                Resgatos.mostrarAviso("Não foi possível copiar a chave. Selecione e copie manualmente.", "erro");
+            }
+        });
     });
 });

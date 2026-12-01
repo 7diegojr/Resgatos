@@ -1,0 +1,52 @@
+@*
+    Paginação das páginas públicas (Adoções e Transparência).
+    Uso:  <partial name="_Paginacao" model="paginacao" />   (paginacao = PaginacaoViewModel montado na view)
+    Os links são normais (funcionam sem JavaScript); com JavaScript, a página só troca a lista.
+*@
+@model PaginacaoViewModel
+@{
+    // Páginas a mostrar (0 = "…"): a primeira, a última e as vizinhas da atual
+    var paginas = new List<int>();
+    for (var p = 1; p <= Model.TotalPaginas; p++)
+    {
+        if (p == 1 || p == Model.TotalPaginas || Math.Abs(p - Model.Pagina) <= 1)
+            paginas.Add(p);
+        else if (paginas.Count > 0 && paginas[^1] != 0)
+            paginas.Add(0);
+    }
+}
+
+@if (Model.TotalPaginas > 1)
+{
+    <nav class="pager" aria-label="Paginação">
+        @if (Model.Pagina > 1)
+        {
+            <a class="pager-link" href="@Model.LinkPara(Model.Pagina - 1)" rel="prev" aria-label="Página anterior">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </a>
+        }
+
+        @foreach (var p in paginas)
+        {
+            if (p == 0)
+            {
+                <span class="pager-gap" aria-hidden="true">…</span>
+            }
+            else if (p == Model.Pagina)
+            {
+                <span class="pager-link is-current" aria-current="page">@p</span>
+            }
+            else
+            {
+                <a class="pager-link" href="@Model.LinkPara(p)" aria-label="Página @p">@p</a>
+            }
+        }
+
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a class="pager-link" href="@Model.LinkPara(Model.Pagina + 1)" rel="next" aria-label="Próxima página">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </a>
+        }
+    </nav>
+}

@@ -1,6 +1,6 @@
-// Transparência: filtros (categoria, período e ordenação) sem recarregar a página + foto ampliada.
+// Transparência: filtros (categoria, período e ordenação) e paginação sem recarregar a página + foto ampliada.
 // A filtragem em si é feita no servidor (HomeController.Transparencia); o JS só busca a página
-// já filtrada e troca a lista de cards. Sem JavaScript, o formulário continua funcionando.
+// já filtrada e troca a lista de cards. Sem JavaScript, o formulário e os links da paginação continuam funcionando.
 document.addEventListener("DOMContentLoaded", function () {
     // ---------- Filtro ----------
     var form = document.getElementById("gastos-filtros");
@@ -22,19 +22,9 @@ document.addEventListener("DOMContentLoaded", function () {
             botaoLimpar.hidden = !(algoMarcado || algoTrocado);
         }
 
-        function buscar() {
-            // FormData inclui as caixinhas marcadas e os selects:
-            // ?categorias=Alimentacao&categorias=Castracao&periodo=Mes&ordem=MaiorValor
-            var parametros = new URLSearchParams(new FormData(form));
-
-            // Select no valor padrão não precisa ir para a URL (deixa o endereço mais limpo)
-            Array.prototype.forEach.call(selects, function (select) {
-                if (select.value === select.getAttribute("data-padrao")) parametros.delete(select.name);
-            });
-
-            var query = parametros.toString();
-            var url = form.getAttribute("action") + (query ? "?" + query : "");
-
+        // Busca a página (já filtrada/paginada) no servidor e troca só a lista.
+        // rolarParaLista: ao trocar de página, volta para o começo da lista de gastos.
+        function carregar(url, rolarParaLista) {
             if (controle) controle.abort();
             controle = new AbortController();
 
@@ -50,17 +40,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     resultado.innerHTML = novoResultado.innerHTML;
 
-                    // "X gastos · R$ ..." fica fora da lista, então atualizamos à parte
-                    var contagem = document.getElementById("gastos-contagem");
-                    var novaContagem = pagina.getElementById("gastos-contagem");
-                    if (contagem && novaContagem) contagem.textContent = novaContagem.textContent;
-
                     history.replaceState(null, "", url); // a URL filtrada pode ser copiada e compartilhada
+
+                    if (rolarParaLista) {
+                        var secao = document.getElementById("gastos");
+                        var semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                        if (secao) secao.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "start" });
+                    }
                 })
                 .catch(function (erro) {
                     if (erro.name === "AbortError") return; // foi só uma busca substituída por outra
                     window.location.href = url;             // plano B: navegação normal
                 });
+        }
+
+        function buscar() {
+            // FormData inclui as caixinhas marcadas e os selects:
+            // ?categorias=Alimentacao&categorias=Castracao&periodo=Mes&ordem=MaiorValor
+            // (não inclui a página: mudar um filtro sempre volta para a página 1)
+            var parametros = new URLSearchParams(new FormData(form));
+
+            // Select no valor padrão não precisa ir para a URL (deixa o endereço mais limpo)
+            Array.prototype.forEach.call(selects, function (select) {
+                if (select.value === select.getAttribute("data-padrao")) parametros.delete(select.name);
+            });
+
+            var query = parametros.toString();
+            carregar(form.getAttribute("action") + (query ? "?" + query : ""), false);
         }
 
         function limpar() {
@@ -69,6 +75,9 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             Array.prototype.forEach.call(selects, function (select) {
                 select.value = select.getAttribute("data-padrao");
+                // Avisa a caixa própria (custom-select.js) para mostrar o novo valor.
+                // Sem "bubbles": o formulário não reage, e a busca é feita uma vez só, logo abaixo.
+                select.dispatchEvent(new Event("change"));
             });
             atualizarBotaoLimpar();
             buscar();
@@ -90,6 +99,17 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!alvo) return;
             event.preventDefault();
             limpar();
+        });
+
+        // Paginação: os links são normais (funcionam sem JS); com JS, só trocamos a lista.
+        // Ctrl/Cmd/Shift + clique (abrir em outra aba) continua com o comportamento do navegador.
+        // Delegação de evento: a paginação é recriada a cada busca.
+        document.addEventListener("click", function (event) {
+            var link = event.target.closest("a.pager-link[href]");
+            if (!link || !resultado.contains(link)) return;
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            carregar(link.getAttribute("href"), true);
         });
     }
 
