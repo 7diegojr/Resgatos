@@ -2,6 +2,7 @@
 // Todo <select> do admin é trocado automaticamente por ela: não precisa mudar nada no HTML.
 // O <select> original continua na página, escondido: é ele que vai no formulário e que dispara o "change".
 // Para manter o seletor nativo em algum caso, use <select data-native>.
+// Para uma lista longa em 2 colunas (ex.: meses e anos), use <select data-colunas="2">.
 (function () {
     "use strict";
 
@@ -56,6 +57,10 @@
 
         if (select.disabled) trigger.setAttribute("aria-disabled", "true");
 
+        // Lista em 2 colunas: as opções descem pela primeira coluna e continuam na segunda (ordem de leitura de calendário)
+        var colunas = select.getAttribute("data-colunas") === "2" ? 2 : 1;
+        var linhasPorColuna = 0;
+
         // Uma <li> para cada <option>
         var opcoes = Array.prototype.map.call(select.options, function (option, indice) {
             var item = document.createElement("li");
@@ -75,6 +80,28 @@
             lista.appendChild(item);
             return item;
         });
+
+        // Com opção vazia no começo ("Mês", "Ano"), ela fica sozinha na primeira linha da coluna da esquerda e a
+        // coluna da direita começa uma linha abaixo (um espaço vazio no topo): assim Janeiro fica ao lado de Julho,
+        // Fevereiro de Agosto etc. Com mais opções (novos anos), a divisão ao meio continua do mesmo jeito.
+        var temVazia = select.options.length > 0 && select.options[0].value === "";
+        if (colunas === 2) {
+            wrapper.classList.add("form-select-colunas");
+            if (temVazia && opcoes.length > 2) {
+                var reais = opcoes.length - 1;
+                var porColuna = Math.ceil(reais / 2);
+                linhasPorColuna = porColuna + 1;
+                var espaco = document.createElement("li");
+                espaco.className = "form-select-espaco";
+                espaco.setAttribute("role", "presentation");
+                espaco.setAttribute("aria-hidden", "true");
+                lista.insertBefore(espaco, opcoes[linhasPorColuna]);
+            } else {
+                temVazia = false;
+                linhasPorColuna = Math.ceil(opcoes.length / 2);
+            }
+            lista.style.setProperty("--linhas", linhasPorColuna);
+        }
 
         // Troca o select pelo conjunto novo; o select vai para dentro, escondido
         select.parentNode.insertBefore(wrapper, select);
@@ -150,6 +177,24 @@
                     evento.preventDefault();
                     if (!aberta()) abrir();
                     else marcarAtivo(Math.max(ativo - 1, 0));
+                    break;
+                case "ArrowRight":
+                case "ArrowLeft":
+                    // Só nas listas de 2 colunas: pula para a mesma linha da outra coluna
+                    if (colunas === 2 && aberta()) {
+                        evento.preventDefault();
+                        var direita = evento.key === "ArrowRight";
+                        var destino;
+                        if (temVazia) {
+                            // A opção vazia (1ª linha) não tem par na outra coluna; os demais pulam para a mesma linha
+                            if (direita && ativo >= 1 && ativo < linhasPorColuna) destino = ativo + linhasPorColuna - 1;
+                            else if (!direita && ativo >= linhasPorColuna) destino = ativo - (linhasPorColuna - 1);
+                            else break;
+                        } else {
+                            destino = ativo + (direita ? linhasPorColuna : -linhasPorColuna);
+                        }
+                        if (destino >= 0 && destino < opcoes.length) marcarAtivo(destino);
+                    }
                     break;
                 case "Home":
                     if (aberta()) { evento.preventDefault(); marcarAtivo(0); }

@@ -56,12 +56,20 @@ public enum FiltroTermoAdotado
     Anexado = 2
 }
 
-// Filtros da página Adotados (?busca=mel&especie=Gato&termo=Pendente)
+// Ordem da lista, pela data da adoção. Os nomes vão na URL (?ordem=MaisAntigos).
+public enum OrdenacaoAdotados
+{
+    MaisRecentes = 0,   // padrão
+    MaisAntigos = 1
+}
+
+// Filtros da página Adotados (?busca=mel&especie=Gato&termo=Pendente&ordem=MaisAntigos)
 public class AdotadosFiltroViewModel
 {
     public string Busca { get; set; }
     public EspecieAnimal? Especie { get; set; }
     public FiltroTermoAdotado? Termo { get; set; }
+    public OrdenacaoAdotados Ordem { get; set; } = OrdenacaoAdotados.MaisRecentes;
     public int Pagina { get; set; } = 1;
 
     // ?abrir=ID: adoção cujo modal de detalhes deve abrir ao carregar a página
@@ -74,6 +82,7 @@ public class AdotadosFiltroViewModel
         if (!string.IsNullOrWhiteSpace(Busca)) d["busca"] = Busca;
         if (Especie.HasValue) d["especie"] = Especie.Value.ToString();
         if (Termo.HasValue) d["termo"] = Termo.Value.ToString();
+        if (Ordem != OrdenacaoAdotados.MaisRecentes) d["ordem"] = Ordem.ToString();
         return d;
     }
 }

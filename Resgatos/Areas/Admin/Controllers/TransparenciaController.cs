@@ -35,6 +35,10 @@ public class TransparenciaController : AdminBaseController
     {
         filtro.Busca = filtro.Busca?.Trim();
 
+        // Início depois do fim: troca os dois (a pessoa só escolheu na ordem errada)
+        if (filtro.DataInicio.HasValue && filtro.DataFim.HasValue && filtro.DataInicio > filtro.DataFim)
+            (filtro.DataInicio, filtro.DataFim) = (filtro.DataFim, filtro.DataInicio);
+
         var hoje = DateTime.Today;
         var inicioMes = new DateTime(hoje.Year, hoje.Month, 1);
         var inicioProximoMes = inicioMes.AddMonths(1);
@@ -69,6 +73,18 @@ public class TransparenciaController : AdminBaseController
                 var tresMeses = hoje.AddMonths(-3);
                 consulta = consulta.Where(t => t.Data >= tresMeses);
                 break;
+        }
+
+        // Período escolhido no modal: do dia de início até o fim do dia de fim (os dois dias entram)
+        if (filtro.DataInicio.HasValue)
+        {
+            var inicio = filtro.DataInicio.Value.Date;
+            consulta = consulta.Where(t => t.Data >= inicio);
+        }
+        if (filtro.DataFim.HasValue)
+        {
+            var antesDoDiaSeguinte = filtro.DataFim.Value.Date.AddDays(1);
+            consulta = consulta.Where(t => t.Data < antesDoDiaSeguinte);
         }
 
         if (filtro.Comprovante == FiltroAnexoAdmin.Com)
@@ -166,7 +182,7 @@ public class TransparenciaController : AdminBaseController
         var novaImagem = form.NovaImagem is { Length: > 0 } ? form.NovaImagem : null;
         var novoComprovante = form.NovoComprovante is { Length: > 0 } ? form.NovoComprovante : null;
 
-        var valor = await ValidarRegrasAsync(form, novaImagem, novoComprovante);
+        var valor = await ValidarRegrasAsync(form, novaImagem, novoComprovante, jaTemImagem: false);
         if (!ModelState.IsValid) return View(form);
 
         var gasto = new Transparencia { CriadoEm = DateTime.Now };
@@ -238,7 +254,9 @@ public class TransparenciaController : AdminBaseController
         var novaImagem = form.NovaImagem is { Length: > 0 } ? form.NovaImagem : null;
         var novoComprovante = form.NovoComprovante is { Length: > 0 } ? form.NovoComprovante : null;
 
-        var valor = await ValidarRegrasAsync(form, novaImagem, novoComprovante);
+        // A foto é obrigatória: vale a que o gasto já tem (se não está marcada para sair) ou uma nova
+        var jaTemImagem = !string.IsNullOrEmpty(gasto.Imagem) && !form.RemoverImagem;
+        var valor = await ValidarRegrasAsync(form, novaImagem, novoComprovante, jaTemImagem);
 
         // Os arquivos atuais vêm do banco (nunca do formulário), inclusive quando a tela volta com erro
         form.ImagemAtual = gasto.Imagem;
@@ -316,7 +334,7 @@ public class TransparenciaController : AdminBaseController
 
     // Regras que as anotações do formulário não cobrem. Os erros usam o nome do campo,
     // então aparecem logo abaixo dele na tela. Devolve o valor já convertido (null se o valor tem erro).
-    private async Task<decimal?> ValidarRegrasAsync(TransparenciaFormViewModel form, IFormFile novaImagem, IFormFile novoComprovante)
+    private async Task<decimal?> ValidarRegrasAsync(TransparenciaFormViewModel form, IFormFile novaImagem, IFormFile novoComprovante, bool jaTemImagem)
     {
         form.Titulo = form.Titulo?.Trim();
         form.Valor = form.Valor?.Trim();
@@ -352,7 +370,10 @@ public class TransparenciaController : AdminBaseController
                 ModelState.AddModelError(nameof(form.Data), "A data do gasto não pode ser no futuro.");
         }
 
-        // Arquivos (cada um é opcional)
+        // Arquivos: a foto é obrigatória; o comprovante é opcional
+        if (novaImagem == null && !jaTemImagem)
+            ModelState.AddModelError(nameof(form.NovaImagem), "Escolha a foto do gasto.");
+
         if (novaImagem != null)
         {
             var erro = await _upload.ValidarAsync(novaImagem);

@@ -26,6 +26,20 @@
             .ToList()
     };
 
+    // Ordenação pela data da adoção (sempre tem uma opção escolhida: não existe "todas")
+    var campoOrdem = new CampoSelectViewModel
+    {
+        Nome = "ordem",
+        Rotulo = "Ordenar por data",
+        Obrigatorio = false,
+        PermiteVazio = false,
+        Opcoes = new List<OpcaoSelectViewModel>
+        {
+            new(OrdenacaoAdotados.MaisRecentes.ToString(), "Mais recentes", filtro.Ordem == OrdenacaoAdotados.MaisRecentes),
+            new(OrdenacaoAdotados.MaisAntigos.ToString(), "Mais antigos", filtro.Ordem == OrdenacaoAdotados.MaisAntigos)
+        }
+    };
+
     var campoTermo = new CampoSelectViewModel
     {
         Nome = "termo",
@@ -102,6 +116,10 @@ else
 
         <div class="toolbar-rapido">
             <partial name="_CampoSelect" model="campoTermo" />
+        </div>
+
+        <div class="toolbar-rapido">
+            <partial name="_CampoSelect" model="campoOrdem" />
         </div>
     </form>
 

@@ -12,9 +12,17 @@
 }
 
 <div class="form-field campo-arquivo@(Model.Erro != null ? " has-error" : "")" data-campo-arquivo
-     data-aceita-pdf="@(Model.AceitaPdf ? "true" : "false")" data-max-bytes="@Model.TamanhoMaximoBytes">
+     data-aceita-pdf="@(Model.AceitaPdf ? "true" : "false")" data-max-bytes="@Model.TamanhoMaximoBytes"
+     data-obrigatorio="@(Model.Obrigatorio ? "true" : "false")" data-msg-obrigatorio="@Model.MensagemObrigatorio">
 
-    <h3 class="fotos-subtitulo">@Model.Titulo <span class="form-opcional">(opcional)</span></h3>
+    @if (Model.Obrigatorio)
+    {
+        <h3 class="fotos-subtitulo">@Model.Titulo<span class="form-required" aria-hidden="true">*</span></h3>
+    }
+    else
+    {
+        <h3 class="fotos-subtitulo">@Model.Titulo <span class="form-opcional">(opcional)</span></h3>
+    }
     <p class="form-card-hint">@Model.Dica</p>
 
     @if (temAtual)
@@ -32,12 +40,16 @@
                         <img src="@Url.Content("~/" + Model.CaminhoAtual)" alt="@Model.TextoAlternativo" loading="lazy" />
                     }
                 </a>
-                <div class="foto-tile-footer">
-                    <label class="foto-opcao foto-opcao-remover">
-                        <input type="checkbox" name="@Model.NomeRemover" value="true" checked="@Model.Remover" />
-                        <span><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Remover</span>
-                    </label>
-                </div>
+                @* Arquivo obrigatório não tem "Remover": só dá para trocar por outro *@
+                @if (!Model.Obrigatorio)
+                {
+                    <div class="foto-tile-footer">
+                        <label class="foto-opcao foto-opcao-remover">
+                            <input type="checkbox" name="@Model.NomeRemover" value="true" checked="@Model.Remover" />
+                            <span><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Remover</span>
+                        </label>
+                    </div>
+                }
             </li>
         </ul>
     }

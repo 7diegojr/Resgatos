@@ -80,14 +80,19 @@ public class AdotadosController : AdminBaseController
 
             if (alvo != null)
             {
-                var antes = await consulta.CountAsync(a =>
-                    a.DataAdocao > alvo.DataAdocao || (a.DataAdocao == alvo.DataAdocao && a.IdAdotado > alvo.IdAdotado));
+                var antes = filtro.Ordem == OrdenacaoAdotados.MaisAntigos
+                    ? await consulta.CountAsync(a =>
+                        a.DataAdocao < alvo.DataAdocao || (a.DataAdocao == alvo.DataAdocao && a.IdAdotado < alvo.IdAdotado))
+                    : await consulta.CountAsync(a =>
+                        a.DataAdocao > alvo.DataAdocao || (a.DataAdocao == alvo.DataAdocao && a.IdAdotado > alvo.IdAdotado));
                 filtro.Pagina = antes / TamanhoPagina + 1;
             }
         }
 
-        // Adoção mais recente primeiro
-        var ordenada = consulta.OrderByDescending(a => a.DataAdocao).ThenByDescending(a => a.IdAdotado);
+        // Pela data da adoção: a mais recente primeiro (padrão) ou a mais antiga primeiro
+        var ordenada = filtro.Ordem == OrdenacaoAdotados.MaisAntigos
+            ? consulta.OrderBy(a => a.DataAdocao).ThenBy(a => a.IdAdotado)
+            : consulta.OrderByDescending(a => a.DataAdocao).ThenByDescending(a => a.IdAdotado);
 
         var totalFiltrado = await ordenada.CountAsync();
         var totalPaginas = Math.Max(1, (int)Math.Ceiling(totalFiltrado / (double)TamanhoPagina));

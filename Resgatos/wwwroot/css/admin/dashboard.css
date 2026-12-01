@@ -63,8 +63,9 @@
 .dash-stat-valor {
     font-family: var(--font-title);
     font-size: 34px;
-    line-height: 1.1;
+    line-height: 1;
     color: var(--blue-700);
+    margin-bottom: -1px;
 }
 
 /* O valor em reais é mais comprido que os outros números */
@@ -74,7 +75,7 @@
 }
 
 .dash-stat-rotulo {
-    margin-top: 2px;
+    margin-top: 0;
     font-size: 15px;
     font-weight: 800;
 }
@@ -82,6 +83,7 @@
 .dash-stat-sub {
     font-size: 13px;
     opacity: 0.7;
+    line-height: 1.4;
 }
 
 /* ============ Seções ============ */
@@ -158,65 +160,15 @@
     min-width: 0;
 }
 
-.dash-etapa {
-    --cor: var(--blue-700);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+/* Cada etapa usa o mesmo card do resumo (.dash-stat); aqui só a cor de cada uma e a altura igual entre os cards */
+.dash-etapa-item > .dash-stat {
     height: 100%;
-    padding: 22px 22px 20px;
-    border: var(--border-soft);
-    border-radius: 24px;
-    background-color: var(--white);
-    color: var(--blue-700);
-    text-decoration: none;
-    transition: transform 0.3s;
-}
-
-.dash-etapa:hover {
-    transform: translateY(-3px);
-}
-
-.dash-etapa:focus-visible {
-    outline: 2px solid var(--pink-500);
-    outline-offset: 2px;
 }
 
 .dash-etapa-emavaliacao  { --cor: var(--blue-700); }
 .dash-etapa-emtratamento { --cor: var(--admin-amber); }
 .dash-etapa-disponivel   { --cor: var(--admin-green); }
 .dash-etapa-reservado    { --cor: var(--pink-500); }
-
-.dash-etapa-icone {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
-    border-radius: 50%;
-    background-color: color-mix(in srgb, var(--cor) 16%, transparent);
-    color: var(--cor);
-    font-size: 18px;
-}
-
-.dash-etapa-valor {
-    font-family: var(--font-title);
-    font-size: 38px;
-    line-height: 1.1;
-    color: var(--cor);
-}
-
-.dash-etapa-nome {
-    font-size: 16px;
-    font-weight: 800;
-}
-
-.dash-etapa-texto {
-    font-size: 14px;
-    opacity: 0.7;
-}
 
 /* ============ Duas colunas (gráfico/lista e categorias/lista) ============ */
 .dash-duo {
@@ -282,13 +234,8 @@
     max-width: 30px;
     height: calc(var(--pct, 0) * 1.7px);
     border-radius: 8px 8px 0 0;
-    background-color: var(--blue-700);
-    transition: height 0.5s ease;
-}
-
-/* Mês atual em rosa */
-.dash-col.is-atual .dash-col-barra {
     background-color: var(--pink-500);
+    transition: height 0.5s ease;
 }
 
 .dash-col-mes {
@@ -449,6 +396,29 @@
     transition: width 0.5s ease;
 }
 
+/* Total do mês, logo abaixo da última categoria */
+.dash-categorias-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding-top: 16px;
+    color: var(--blue-700);
+}
+
+.dash-categorias-total span {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dash-categorias-total strong {
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
 /* Cores das categorias (as mesmas do selo da página Transparência) */
 .dash-cat-icone {
     flex: 0 0 auto;
@@ -529,15 +499,13 @@
 
 @media (prefers-reduced-motion: reduce) {
     .dash-stat,
-    .dash-etapa,
     .dash-link i,
     .dash-col-barra,
     .dash-barra-cheia {
         transition: none;
     }
 
-    .dash-stat:hover,
-    .dash-etapa:hover {
+    .dash-stat:hover {
         transform: none;
     }
 }

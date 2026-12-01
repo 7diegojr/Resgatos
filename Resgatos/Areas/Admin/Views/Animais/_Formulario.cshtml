@@ -133,14 +133,14 @@
             <div class="@ClasseCampo("DataChegada")" id="campo-chegada">
                 <label for="MesChegada">Data de chegada ao Resgatos</label>
                 <div class="campo-mes-ano">
-                    <select id="MesChegada" name="MesChegada" aria-label="Mês de chegada">
+                    <select id="MesChegada" name="MesChegada" aria-label="Mês de chegada" data-colunas="2">
                         <option value="">Mês</option>
                         @foreach (var mes in meses)
                         {
                             <option value="@mes.Valor" selected="@(Model.MesChegada == mes.Valor)">@mes.Nome</option>
                         }
                     </select>
-                    <select id="AnoChegada" name="AnoChegada" aria-label="Ano de chegada">
+                    <select id="AnoChegada" name="AnoChegada" aria-label="Ano de chegada" data-colunas="2">
                         <option value="">Ano</option>
                         @for (var ano = anoAtual; ano >= anoInicial; ano--)
                         {
@@ -169,7 +169,7 @@
             </div>
 
             <div class="@ClasseCampo("Observacoes", "form-field-full")">
-                <label for="Observacoes">Observações</label>
+                <label for="Observacoes">Observações <span class="form-opcional">(não aparece no site)</span></label>
                 <textarea id="Observacoes" name="Observacoes" maxlength="4000"
                           placeholder="Algo importante para quem vai adotar (ex.: precisa de ração específica, não se dá bem com outros gatos)...">@Model.Observacoes</textarea>
                 <span class="field-error" role="alert">@Erro("Observacoes")</span>
@@ -238,9 +238,9 @@
     @* ===================== Fotos ===================== *@
     <section class="form-card" aria-labelledby="titulo-fotos" id="fotos-card"
              data-max-fotos="@Resgatos.Services.UploadService.MaxFotosPorAnimal" data-max-bytes="@Resgatos.Services.UploadService.TamanhoMaximoBytes">
-        <h2 class="form-card-title" id="titulo-fotos">Fotos</h2>
+        <h2 class="form-card-title" id="titulo-fotos">Fotos<span class="form-required" aria-hidden="true">*</span></h2>
         <p class="form-card-hint">
-            Até @Resgatos.Services.UploadService.MaxFotosPorAnimal fotos (JPG, PNG ou WebP, até 5 MB cada).
+            Pelo menos 1 foto e no máximo @Resgatos.Services.UploadService.MaxFotosPorAnimal (JPG, PNG ou WebP, até 5 MB cada).
             Escolha qual é a <strong>capa</strong>: é a foto que aparece no card do animal no site.
         </p>
 
@@ -258,7 +258,7 @@
                             <label class="foto-opcao foto-opcao-capa">
                                 <input type="radio" name="CapaSelecionada" value="foto-@foto.IdAnimalFoto"
                                        checked="@(capaAtual == "foto-" + foto.IdAnimalFoto)" disabled="@removida" />
-                                <span><i class="fa-solid fa-star" aria-hidden="true"></i> Capa</span>
+                                <span><i class="fa-solid fa-heart" aria-hidden="true"></i> Capa</span>
                             </label>
                             <label class="foto-opcao foto-opcao-remover">
                                 <input type="checkbox" name="FotosRemover" value="@foto.IdAnimalFoto" checked="@removida" />

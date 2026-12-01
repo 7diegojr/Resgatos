@@ -753,8 +753,259 @@ html {
     display: block;
 }
 
+/* Lista em 2 colunas (meses e anos): as opções descem pela 1ª coluna e continuam na 2ª.
+   A lista é do tamanho do conteúdo (no mínimo a largura da caixa) e nasce no lado esquerdo da caixa. */
+.form-select-colunas .form-select-list {
+    right: auto;
+    width: max-content;
+    min-width: 100%;
+    display: grid;
+    grid-template-rows: repeat(var(--linhas, 1), auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px 6px;
+}
+
+/* Espaço vazio no topo da coluna da direita (alinha Janeiro com Julho etc.) */
+.form-select-colunas .form-select-list li.form-select-espaco {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.form-select-colunas .form-select-list li {
+    gap: 8px;
+    padding: 8px 10px;
+}
+
+/* Sem o "check" (não cabe nas colunas): a opção escolhida aparece em negrito e com fundo */
+.form-select-colunas .form-select-list li i {
+    display: none !important;
+}
+
+.form-select-colunas .form-select-list li[aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--blue-700) 10%, transparent);
+}
+
+/* ============ PAINEL: seletor de data (date-picker.js) ============
+   O <input type="date"> continua na página, escondido (é ele que vai no formulário). A caixa usa o mesmo visual
+   das caixas de seleção (.form-select-trigger) e o calendário abre como as listas delas. */
+/* Ícone do calendário: sempre azul e parado (não gira nem muda de cor como a seta das caixas de seleção) */
+.date-trigger .date-icone,
+.form-select-wrapper.is-open .date-trigger .date-icone {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--blue-700);
+    transform: none;
+}
+
+.date-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    width: 296px;
+    max-width: calc(100vw - 32px);
+    padding: 14px;
+    background-color: var(--white);
+    border: var(--border-soft);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--blue-700) 15%, transparent);
+    color: var(--blue-700);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.form-select-wrapper.is-open .date-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+/* Sem espaço embaixo da tela: o calendário abre para cima */
+.date-popup.abre-acima {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.date-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.date-titulo {
+    flex: 1;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: capitalize;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.date-titulo:hover {
+    background-color: color-mix(in srgb, var(--blue-700) 6%, transparent);
+}
+
+.date-nav {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-soft);
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--blue-700);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.date-nav:hover {
+    background-color: var(--blue-700);
+    color: var(--white);
+}
+
+.date-semana,
+.date-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.date-semana span {
+    padding: 4px 0 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.55;
+}
+
+.date-dia,
+.date-mes {
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.date-dia {
+    height: 34px;
+    font-size: 14px;
+}
+
+.date-vazio {
+    height: 34px;
+}
+
+.date-dia:hover:not(:disabled),
+.date-dia.is-active,
+.date-mes:hover:not(:disabled),
+.date-mes.is-active {
+    background-color: color-mix(in srgb, var(--blue-700) 8%, transparent);
+    color: var(--blue-700);
+}
+
+/* Hoje: contorno rosa */
+.date-dia.is-hoje {
+    box-shadow: inset 0 0 0 2px var(--pink-500);
+}
+
+/* Dia (ou mês) escolhido: azul cheio */
+/* (os seletores com :hover/.is-active vêm junto para o hover não pintar o dia escolhido de branco) */
+.date-dia.is-escolhido,
+.date-dia.is-escolhido:hover:not(:disabled),
+.date-dia.is-escolhido.is-active,
+.date-mes.is-escolhido,
+.date-mes.is-escolhido:hover:not(:disabled),
+.date-mes.is-escolhido.is-active {
+    background-color: var(--blue-700);
+    color: var(--white);
+}
+
+.date-dia:disabled,
+.date-mes:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+.date-meses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.date-mes {
+    padding: 12px 0;
+    font-size: 14px;
+    text-transform: capitalize;
+}
+
+.date-rodape {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: var(--border-soft);
+}
+
+.date-acao {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.date-acao:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--pink-500) 14%, transparent);
+    color: var(--pink-500);
+}
+
+.date-acao:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.date-nav:focus-visible,
+.date-titulo:focus-visible,
+.date-acao:focus-visible,
+.date-mes:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+/* "(opcional)", "(não aparece no site)"... ao lado do título de um campo */
+.form-opcional {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .form-select-list,
+    .date-popup,
     .form-select-trigger i {
         transition: none;
     }

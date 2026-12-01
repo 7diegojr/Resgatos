@@ -73,7 +73,7 @@ else
             @if (fotos.Count > 0)
             {
                 <img id="det-foto-principal" src="@Url.Content("~/" + fotos[0].Foto)" alt="Foto de @Model.Nome" />
-                <span class="det-foto-capa" id="det-foto-capa" hidden="@(!fotos[0].Capa)"><i class="fa-solid fa-star" aria-hidden="true"></i> Capa</span>
+                <span class="det-foto-capa" id="det-foto-capa" hidden="@(!fotos[0].Capa)"><i class="fa-solid fa-heart" aria-hidden="true"></i> Capa</span>
             }
             else
             {
@@ -81,11 +81,7 @@ else
             }
         </div>
 
-        @if (fotos.Count == 0)
-        {
-            <p class="det-vazio">Nenhuma foto cadastrada. <a asp-area="Admin" asp-controller="Animais" asp-action="Editar" asp-route-id="@Model.IdAnimal">Adicionar fotos</a></p>
-        }
-        else if (fotos.Count > 1)
+        @if (fotos.Count > 1)
         {
             <ul class="det-miniaturas">
                 @for (var i = 0; i < fotos.Count; i++)

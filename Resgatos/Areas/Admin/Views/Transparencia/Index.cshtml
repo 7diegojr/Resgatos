@@ -37,11 +37,13 @@
 
     // Resumo dos filtros que só existem no modal (aparece ao passar o mouse no botão "Filtrar")
     var resumoAvancados = new List<string>();
+    if (filtro.DataInicio.HasValue) resumoAvancados.Add("A partir de " + filtro.DataInicio.Value.ToString("dd/MM/yyyy"));
+    if (filtro.DataFim.HasValue) resumoAvancados.Add("Até " + filtro.DataFim.Value.ToString("dd/MM/yyyy"));
     if (filtro.Comprovante.HasValue) resumoAvancados.Add("Comprovante: " + (filtro.Comprovante == FiltroAnexoAdmin.Com ? "com" : "sem"));
     if (filtro.Foto.HasValue) resumoAvancados.Add("Foto: " + (filtro.Foto == FiltroAnexoAdmin.Com ? "com" : "sem"));
 
     // Link do "Limpar filtros": tira todos os filtros e mantém só a busca
-    var rotaLimpar = filtro.ParaRota("categoria", "periodo", "comprovante", "foto", "ordem");
+    var rotaLimpar = filtro.ParaRota("categoria", "periodo", "dataInicio", "dataFim", "comprovante", "foto", "ordem");
 
     // Caixa de seleção de um filtro do modal (a opção vazia é "Todos"/"Todas")
     CampoSelectViewModel CampoFiltro<T>(string nome, string rotulo, string todos, T? atual, Func<T, string> texto = null) where T : struct, Enum => new()
@@ -389,6 +391,17 @@ else
             <div class="filtros-grid">
                 <partial name="_CampoSelect" model="campoCategoria" />
                 <partial name="_CampoSelect" model="campoPeriodo" />
+
+                @* Período personalizado: dia de início e dia de fim (os dois entram na busca). Cada um pode ficar em branco. *@
+                <div class="form-field">
+                    <label for="dataInicio">Data de início</label>
+                    <input type="date" id="dataInicio" name="dataInicio" value="@(filtro.DataInicio?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="form-field">
+                    <label for="dataFim">Data de fim</label>
+                    <input type="date" id="dataFim" name="dataFim" value="@(filtro.DataFim?.ToString("yyyy-MM-dd"))" />
+                </div>
+
                 <partial name="_CampoSelect" model="campoComprovante" />
                 <partial name="_CampoSelect" model="campoFoto" />
 

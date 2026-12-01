@@ -36,6 +36,8 @@
         Nome = "NovaImagem",
         NomeRemover = "RemoverImagem",
         Titulo = "Foto do gasto",
+        Obrigatorio = true,
+        MensagemObrigatorio = "Escolha a foto do gasto.",
         Dica = "Aparece no card do gasto, na página de Transparência do site. JPG, PNG ou WebP, até 5 MB.",
         TituloDropzone = "Clique para escolher a foto",
         Erro = Erro("NovaImagem"),
@@ -119,7 +121,7 @@
     @* ===================== Foto e comprovante ===================== *@
     <section class="form-card" aria-labelledby="titulo-arquivos">
         <h2 class="form-card-title" id="titulo-arquivos">Foto e comprovante</h2>
-        <p class="form-card-hint">Os dois são opcionais, mas um gasto sem comprovante aparece como “Pendente” aqui no painel.</p>
+        <p class="form-card-hint">A foto é obrigatória. O comprovante é opcional, mas um gasto sem comprovante aparece como “Pendente” aqui no painel.</p>
 
         <div class="arquivos-grid">
             <partial name="_CampoArquivo" model="campoImagem" />

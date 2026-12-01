@@ -58,11 +58,6 @@
                 <span class="det-sem-foto" aria-hidden="true"><i class="fa-solid @Model.Categoria.GetIcone()"></i></span>
             }
         </div>
-
-        @if (!temFoto)
-        {
-            <p class="det-vazio">Nenhuma foto cadastrada. <a asp-area="Admin" asp-controller="Transparencia" asp-action="Editar" asp-route-id="@Model.IdTransparencia">Adicionar foto</a></p>
-        }
     </section>
 
     <div class="det-coluna">

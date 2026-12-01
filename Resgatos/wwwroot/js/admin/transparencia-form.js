@@ -93,7 +93,7 @@
         var previa = bloco.querySelector("[data-arquivo-previa]");
         var mensagemErro = bloco.querySelector(".field-error");
         var atual = bloco.querySelector("[data-arquivo-atual] .foto-tile");
-        var caixaRemover = atual ? atual.querySelector('input[type="checkbox"]') : null;
+        var caixaRemover = atual ? atual.querySelector('input[type="checkbox"]') : null;   // null quando o arquivo é obrigatório (não tem "Remover")
 
         var aceitaPdf = bloco.getAttribute("data-aceita-pdf") === "true";
         var maxBytes = parseInt(bloco.getAttribute("data-max-bytes"), 10) || 5 * 1024 * 1024;
@@ -110,8 +110,8 @@
         // Quando há arquivo novo, o atual fica apagado ("será substituído"); sem ele, vale o "Remover" marcado
         function atualizarAtual(haNovo) {
             if (!atual) return;
-            atual.classList.toggle("is-removida", haNovo || caixaRemover.checked);
-            caixaRemover.disabled = haNovo;
+            atual.classList.toggle("is-removida", haNovo || (!!caixaRemover && caixaRemover.checked));
+            if (caixaRemover) caixaRemover.disabled = haNovo;
         }
 
         function limparPrevia() {
@@ -235,6 +235,14 @@
         return {
             // Arquivo escolhido que está em desacordo (para a conferência antes de enviar)
             temErro: function () { return bloco.classList.contains("has-error"); },
+            obrigatorio: bloco.getAttribute("data-obrigatorio") === "true",
+            mensagemObrigatorio: bloco.getAttribute("data-msg-obrigatorio") || "Escolha o arquivo.",
+            // Tem arquivo novo escolhido, ou já tinha um e ele não está marcado para sair
+            temArquivo: function () {
+                var haNovo = !!(input.files && input.files.length > 0);
+                var haAtual = !!atual && !(caixaRemover && caixaRemover.checked);
+                return haNovo || haAtual;
+            },
             bloco: bloco,
             zona: zonaDeSoltar
         };
@@ -295,8 +303,11 @@
             falha(data, "A data do gasto não pode ser no futuro.");
         }
 
-        // Arquivos que a própria tela já recusou (tipo ou tamanho)
+        // Arquivos obrigatórios (a foto do gasto) e os que a própria tela já recusou (tipo ou tamanho)
         camposArquivo.forEach(function (campo) {
+            if (campo.obrigatorio && !campo.temArquivo() && !campo.temErro()) {
+                mostrarErro(campo.bloco, campo.mensagemObrigatorio);
+            }
             if (campo.temErro() && !primeiro) primeiro = campo.zona;
         });
 

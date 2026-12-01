@@ -15,7 +15,7 @@
     // ---------- Andamento dos animais (o fluxo do resgate) ----------
     var etapas = new[]
     {
-        (Status: StatusAnimal.EmAvaliacao,  Classe: "emavaliacao",  Icone: "fa-magnifying-glass", Texto: "Acabaram de chegar e estão sendo avaliados"),
+        (Status: StatusAnimal.EmAvaliacao,  Classe: "emavaliacao",  Icone: "fa-magnifying-glass", Texto: "Acabaram de chegar ao projeto"),
         (Status: StatusAnimal.EmTratamento, Classe: "emtratamento", Icone: "fa-stethoscope",      Texto: "Em cuidados veterinários e recuperação"),
         (Status: StatusAnimal.Disponivel,   Classe: "disponivel",   Icone: "fa-circle-check",     Texto: "Prontos e aparecendo no site para adoção"),
         (Status: StatusAnimal.Reservado,    Classe: "reservado",    Icone: "fa-bookmark",         Texto: "Com um adotante já combinado")
@@ -27,6 +27,7 @@
 
     // ---------- Gastos por categoria ----------
     var maiorCategoria = Model.GastosPorCategoria.Max(c => c.Total);
+    var totalCategorias = Model.GastosPorCategoria.Sum(c => c.Total);
 }
 
 @section Styles {
@@ -97,11 +98,14 @@
         {
             var quantidade = Model.ContagemPorStatus.GetValueOrDefault(etapa.Status);
             <li class="dash-etapa-item">
-                <a class="dash-etapa dash-etapa-@etapa.Classe" asp-area="Admin" asp-controller="Animais" asp-action="Index" asp-route-status="@etapa.Status">
-                    <span class="dash-etapa-icone" aria-hidden="true"><i class="fa-solid @etapa.Icone"></i></span>
-                    <span class="dash-etapa-valor">@quantidade</span>
-                    <span class="dash-etapa-nome">@etapa.Status.GetDisplayName()</span>
-                    <span class="dash-etapa-texto">@etapa.Texto</span>
+                @* Mesma estrutura dos cards do resumo: círculo com ícone de um lado e as informações ao lado *@
+                <a class="dash-stat dash-etapa-@etapa.Classe" asp-area="Admin" asp-controller="Animais" asp-action="Index" asp-route-status="@etapa.Status">
+                    <span class="dash-stat-icone" aria-hidden="true"><i class="fa-solid @etapa.Icone"></i></span>
+                    <span class="dash-stat-texto">
+                        <span class="dash-stat-valor">@quantidade</span>
+                        <span class="dash-stat-rotulo">@etapa.Status.GetDisplayName()</span>
+                        <span class="dash-stat-sub">@etapa.Texto</span>
+                    </span>
                 </a>
             </li>
         }
@@ -212,6 +216,11 @@
                     </li>
                 }
             </ul>
+
+            <p class="dash-categorias-total">
+                <span>Total do mês</span>
+                <strong>@totalCategorias.ToReais()</strong>
+            </p>
         </div>
 
         <div class="admin-card dash-painel">

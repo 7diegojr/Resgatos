@@ -3,7 +3,7 @@
   Reaproveita do animais.css: busca (.toolbar-search), filtros rápidos (.toolbar-rapido), paginação e contagem.
 */
 
-/* ============ Busca à esquerda, dois filtros à direita ============ */
+/* ============ Busca à esquerda, três filtros à direita (espécie, termo e ordenação) ============ */
 .adotados-toolbar .toolbar-search {
     flex: 1 1 0;                /* ocupa o que sobra */
     min-width: 200px;

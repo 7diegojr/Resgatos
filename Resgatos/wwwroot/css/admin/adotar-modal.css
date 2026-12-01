@@ -24,12 +24,18 @@
     flex-direction: column;
     gap: 24px;
     max-height: calc(100vh - 32px);
-    padding: 28px 32px 30px;
+    margin: 0 12px;             /* afasta a barra de rolagem da borda: ela não fica grudada no botão de fechar */
+    padding: 28px 22px 30px 24px;
     overflow-y: auto;
 }
 
+/* O botão de fechar acompanha o afastamento: fica sempre à esquerda da barra de rolagem */
+.adotar-modal .filtros-fechar {
+    right: 32px;
+}
+
 .adotar-topo {
-    padding-right: 48px;        /* espaço para o botão de fechar */
+    padding-right: 60px;        /* espaço para o botão de fechar */
 }
 
 /* ---------- Animal (em cima): um quadro só, com a foto colada na lateral esquerda e o nome e as informações ao lado ----------

@@ -19,6 +19,14 @@
         var textoPadraoOk = botaoOk.textContent;
         var gatilho = null; // botão que abriu o modal (o foco volta para ele ao fechar)
 
+        function escreverLinhas(elemento, conteudo) {
+            elemento.textContent = "";
+            conteudo.split("\n").forEach(function (linha, indice) {
+                if (indice > 0) elemento.appendChild(document.createElement("br"));
+                elemento.appendChild(document.createTextNode(linha));
+            });
+        }
+
         document.addEventListener("click", function (evento) {
             var botao = evento.target.closest("[data-confirmar]");
             if (!botao) return;
@@ -27,14 +35,9 @@
             gatilho = botao;
 
             formulario.setAttribute("action", botao.getAttribute("data-url"));
-            // Um \n no data-titulo vira quebra de linha no título do modal
-            var linhas = (botao.getAttribute("data-titulo") || "Confirmar").split("\n");
-            titulo.textContent = "";
-            linhas.forEach(function (linha, indice) {
-                if (indice > 0) titulo.appendChild(document.createElement("br"));
-                titulo.appendChild(document.createTextNode(linha));
-            });
-            texto.textContent = botao.getAttribute("data-texto") || "";
+            // Um \n no data-titulo ou no data-texto vira quebra de linha no modal
+            escreverLinhas(titulo, botao.getAttribute("data-titulo") || "Confirmar");
+            escreverLinhas(texto, botao.getAttribute("data-texto") || "");
             botaoOk.textContent = botao.getAttribute("data-botao") || textoPadraoOk;
             botaoOk.disabled = false;
 

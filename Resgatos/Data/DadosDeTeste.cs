@@ -74,27 +74,39 @@ public static class DadosDeTeste
     // Rode com:  dotnet run --seed-transparencia
     public static async Task PopularTransparenciaAsync(AppDbContext context)
     {
-        if (await context.Transparencias.AnyAsync()) return;
+        const string fotoPadrao = "img/adocoes/gato-teste.png";
 
-        // Cobre os casos da página: com foto + comprovante, só comprovante, sem nada anexado,
-        // e todas as categorias (as imagens são as de teste dos animais, só para ver o layout).
+        if (await context.Transparencias.AnyAsync())
+        {
+            // A foto do gasto agora é obrigatória: gastos antigos da seed que ficaram sem foto ganham a foto do gato
+            var semFoto = await context.Transparencias.Where(t => t.Imagem == null || t.Imagem == "").ToListAsync();
+            if (semFoto.Count > 0)
+            {
+                semFoto.ForEach(t => t.Imagem = fotoPadrao);
+                await context.SaveChangesAsync();
+            }
+            return;
+        }
+
+        // Cobre os casos da página: com e sem comprovante e todas as categorias. Todos têm foto (ela é obrigatória),
+        // e a imagem é a de teste dos animais, só para ver o layout.
         // As datas são relativas a hoje, para testar os filtros de período (semana, mês, 3 meses).
         var hoje = DateTime.Today;
 
-        const string imagem = "img/adocoes/gato-teste.png";
+        const string imagem = fotoPadrao;
         const string comprovante = "img/adocoes/gato-teste-2.png";
 
         context.Transparencias.AddRange(
             Gasto(CategoriaTransparencia.Alimentacao,  "Ração premium para gatos filhotes (10 kg)", 189.90m, hoje.AddDays(-2), comprovante, imagem),
-            Gasto(CategoriaTransparencia.Castracao,    "Castração de 3 gatas",                     540.00m, hoje.AddDays(-4), comprovante),
-            Gasto(CategoriaTransparencia.Medicamentos, "Antipulgas e vermífugo (lote de 6)",       214.50m, hoje.AddDays(-9),  comprovante),
+            Gasto(CategoriaTransparencia.Castracao,    "Castração de 3 gatas",                     540.00m, hoje.AddDays(-4), comprovante, imagem),
+            Gasto(CategoriaTransparencia.Medicamentos, "Antipulgas e vermífugo (lote de 6)",       214.50m, hoje.AddDays(-9),  comprovante, imagem),
             Gasto(CategoriaTransparencia.Estrutura,    "Caixas de areia e kit de caixas de transporte", 326.80m, hoje.AddDays(-15), comprovante, imagem),
-            Gasto(CategoriaTransparencia.Alimentacao,  "Ração úmida (sachês) para recuperação",    132.40m, hoje.AddDays(-24),  comprovante),
-            Gasto(CategoriaTransparencia.Castracao,    "Castração de 2 machos adultos",            420.00m, hoje.AddDays(-33), comprovante),
-            Gasto(CategoriaTransparencia.Medicamentos, "Vacina V4 (4 doses)",                      360.00m, hoje.AddDays(-47),  comprovante),
-            Gasto(CategoriaTransparencia.Outros,       "Transporte de gato resgatado até a clínica", 48.00m, hoje.AddDays(-62)),
+            Gasto(CategoriaTransparencia.Alimentacao,  "Ração úmida (sachês) para recuperação",    132.40m, hoje.AddDays(-24),  comprovante, imagem),
+            Gasto(CategoriaTransparencia.Castracao,    "Castração de 2 machos adultos",            420.00m, hoje.AddDays(-33), comprovante, imagem),
+            Gasto(CategoriaTransparencia.Medicamentos, "Vacina V4 (4 doses)",                      360.00m, hoje.AddDays(-47),  comprovante, imagem),
+            Gasto(CategoriaTransparencia.Outros,       "Transporte de gato resgatado até a clínica", 48.00m, hoje.AddDays(-62), null, imagem),
             Gasto(CategoriaTransparencia.Alimentacao,  "Ração adulto (20 kg)",                     279.90m, hoje.AddDays(-80),  comprovante, imagem),
-            Gasto(CategoriaTransparencia.Estrutura,    "Areia higiênica (sacos de 4 kg)",           96.00m, hoje.AddDays(-110))
+            Gasto(CategoriaTransparencia.Estrutura,    "Areia higiênica (sacos de 4 kg)",           96.00m, hoje.AddDays(-110), null, imagem)
         );
 
         await context.SaveChangesAsync();

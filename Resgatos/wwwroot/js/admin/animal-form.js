@@ -152,7 +152,7 @@
         radio.name = "CapaSelecionada";
         radio.value = "nova-" + indice;
         var textoCapa = document.createElement("span");
-        textoCapa.innerHTML = '<i class="fa-solid fa-star" aria-hidden="true"></i> Capa';
+        textoCapa.innerHTML = '<i class="fa-solid fa-heart" aria-hidden="true"></i> Capa';
         rotuloCapa.appendChild(radio);
         rotuloCapa.appendChild(textoCapa);
 
@@ -310,9 +310,10 @@
             }
         }
 
-        // Só aparece no site quem está disponível, e o card do site precisa de foto
-        if (campoStatus.value === "Disponivel" && totalFotos() === 0) {
-            falha(campoStatus, "Para ficar disponível, o animal precisa de pelo menos uma foto.");
+        // A foto é obrigatória: o animal precisa de pelo menos uma (a capa aparece no card do site)
+        if (totalFotos() === 0) {
+            mostrarErroFotos(["Adicione pelo menos uma foto do animal."]);
+            if (!primeiro) primeiro = input;
         }
 
         if (totalFotos() > MAX_FOTOS) {

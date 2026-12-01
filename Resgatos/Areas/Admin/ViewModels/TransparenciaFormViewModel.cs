@@ -49,6 +49,11 @@ public class CampoArquivoViewModel
     public string NomeRemover { get; set; }       // name do checkbox "Remover" (ex.: RemoverImagem)
     public string Titulo { get; set; }
     public string Dica { get; set; }
+
+    // Campo obrigatório: mostra "*" em vez de "(opcional)", não tem "Remover" (só dá para trocar) e o envio exige um arquivo
+    public bool Obrigatorio { get; set; }
+    public string MensagemObrigatorio { get; set; }
+
     public string TituloDropzone { get; set; }
     public string Erro { get; set; }              // mensagem de erro vinda do servidor (null = sem erro)
     public bool AceitaPdf { get; set; }

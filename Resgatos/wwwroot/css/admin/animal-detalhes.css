@@ -99,7 +99,7 @@
     aspect-ratio: 1 / 1;
     padding: 0;
     overflow: hidden;
-    border: 2px solid transparent;
+    border: 3px solid transparent;
     border-radius: 10px;
     background: none;
     cursor: pointer;
@@ -118,8 +118,9 @@
     opacity: 1;
 }
 
+/* Mesmo azul clarinho da borda dos cards (--border-soft), 1px mais grossa */
 .det-miniatura.is-ativa {
-    border-color: var(--pink-500);
+    border-color: color-mix(in srgb, var(--blue-700) 30%, transparent);
     opacity: 1;
 }
 

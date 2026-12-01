@@ -37,6 +37,32 @@
     gap: 12px;
 }
 
+/* Cada lista abre embaixo da própria caixa, com a largura do que tem dentro (sem sobra):
+   cada coluna tem só a largura da maior opção (Setembro, Fevereiro, 2026...) */
+.campo-mes-ano .form-select-colunas .form-select-list {
+    right: auto;
+    width: max-content;
+    min-width: 100%;
+    grid-auto-columns: max-content;
+    justify-content: start;
+    column-gap: 6px;
+}
+
+.campo-mes-ano .form-select-colunas .form-select-list li {
+    white-space: nowrap;
+}
+
+/* O título Mês/Ano ocupa toda a largura das duas colunas */
+.campo-mes-ano .form-select-colunas .form-select-list li:first-child {
+    grid-column: 1 / -1;
+}
+
+/* A lista do Ano, se for mais larga que a caixa, cresce para a esquerda (não passa da borda direita do campo) */
+.campo-mes-ano .form-select-wrapper:last-child .form-select-list {
+    left: 0;
+    right: auto;
+}
+
 /* ============ Fotos ============ */
 .fotos-subtitulo {
     margin: 0 0 6px;

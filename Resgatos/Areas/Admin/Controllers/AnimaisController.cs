@@ -415,9 +415,9 @@ public class AnimaisController : AdminBaseController
         if (totalFotos > UploadService.MaxFotosPorAnimal)
             ModelState.AddModelError(nameof(form.NovasFotos), $"Cada animal pode ter no máximo {UploadService.MaxFotosPorAnimal} fotos.");
 
-        // Só aparece no site quem está disponível, e o card do site precisa de foto
-        if (form.Status == StatusAnimal.Disponivel && totalFotos == 0)
-            ModelState.AddModelError(nameof(form.Status), "Para ficar disponível, o animal precisa de pelo menos uma foto.");
+        // A foto é obrigatória: o animal precisa de pelo menos uma (a capa aparece no card do site)
+        if (totalFotos == 0)
+            ModelState.AddModelError(nameof(form.NovasFotos), "Adicione pelo menos uma foto do animal.");
     }
 
     // Copia os campos do formulário para o animal (só o que a pessoa pode alterar)

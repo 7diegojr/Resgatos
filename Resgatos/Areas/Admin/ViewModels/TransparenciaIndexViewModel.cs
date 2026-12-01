@@ -36,6 +36,12 @@ public class TransparenciaFiltroAdminViewModel
     public string Busca { get; set; }
     public CategoriaTransparencia? Categoria { get; set; }
     public PeriodoTransparenciaAdmin? Periodo { get; set; }
+
+    // Período escolhido no modal (?dataInicio=2026-11-01&dataFim=2026-11-30). Cada um é opcional; se os dois
+    // vierem, o controller aceita mesmo invertidos. Vale junto com o filtro rápido de período, se houver.
+    public DateTime? DataInicio { get; set; }
+    public DateTime? DataFim { get; set; }
+
     public FiltroAnexoAdmin? Comprovante { get; set; }
     public FiltroAnexoAdmin? Foto { get; set; }
     public OrdenacaoTransparenciaAdmin Ordem { get; set; } = OrdenacaoTransparenciaAdmin.MaisRecentes;
@@ -45,6 +51,8 @@ public class TransparenciaFiltroAdminViewModel
     public int QuantidadeFiltrosAtivos =>
         (Categoria.HasValue ? 1 : 0) +
         (Periodo.HasValue ? 1 : 0) +
+        (DataInicio.HasValue ? 1 : 0) +
+        (DataFim.HasValue ? 1 : 0) +
         (Comprovante.HasValue ? 1 : 0) +
         (Foto.HasValue ? 1 : 0) +
         (Ordem != OrdenacaoTransparenciaAdmin.MaisRecentes ? 1 : 0);
@@ -52,6 +60,8 @@ public class TransparenciaFiltroAdminViewModel
     // Quantos filtros aplicados só existem no modal (categoria, período e ordenação já aparecem na barra).
     // É o número que aparece no botão "Filtrar": mostra que há filtros "escondidos" valendo.
     public int QuantidadeFiltrosAvancados =>
+        (DataInicio.HasValue ? 1 : 0) +
+        (DataFim.HasValue ? 1 : 0) +
         (Comprovante.HasValue ? 1 : 0) +
         (Foto.HasValue ? 1 : 0);
 
@@ -70,6 +80,8 @@ public class TransparenciaFiltroAdminViewModel
         Adicionar("busca", Busca);
         Adicionar("categoria", Categoria?.ToString());
         Adicionar("periodo", Periodo?.ToString());
+        Adicionar("dataInicio", DataInicio?.ToString("yyyy-MM-dd"));
+        Adicionar("dataFim", DataFim?.ToString("yyyy-MM-dd"));
         Adicionar("comprovante", Comprovante?.ToString());
         Adicionar("foto", Foto?.ToString());
         if (Ordem != OrdenacaoTransparenciaAdmin.MaisRecentes) Adicionar("ordem", Ordem.ToString());

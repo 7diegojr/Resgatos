@@ -9,15 +9,15 @@ public static class AnimalTextoExtensions
     // "a" para fêmea, "o" para macho
     public static string ArtigoDefinido(this SexoAnimal sexo) => sexo == SexoAnimal.Femea ? "a" : "o";
 
-    // "Tem certeza que deseja excluir a Mel?"
+    // Em duas linhas (o \n vira quebra de linha no modal): "Tem certeza que deseja" / "excluir a Mel?"
     public static string PerguntaExcluir(this SexoAnimal sexo, string nome) =>
-        $"Tem certeza que deseja excluir {sexo.ArtigoDefinido()} {nome}?";
+        $"Tem certeza que deseja\nexcluir {sexo.ArtigoDefinido()} {nome}?";
 
-    // "A Mel será movida para a lixeira e deixará de aparecer no site e na lista de animais."
+    // Em duas linhas: "A Mel será movida para a lixeira e deixará de aparecer" / "no site e na lista de animais."
     public static string AvisoExcluir(this SexoAnimal sexo, string nome)
     {
         var artigo = sexo.ArtigoDefinido();
-        return $"{artigo.ToUpper()} {nome} será movid{artigo} para a lixeira e deixará de aparecer no site e na lista de animais.";
+        return $"{artigo.ToUpper()} {nome} será movid{artigo} para a lixeira e deixará de aparecer\nno site e na lista de animais.";
     }
 
     // "A Mel foi movida para a lixeira."
