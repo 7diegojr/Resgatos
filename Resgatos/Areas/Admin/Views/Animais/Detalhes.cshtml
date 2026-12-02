@@ -143,7 +143,7 @@ else
         @* ===================== Saúde ===================== *@
         <section class="admin-card det-card" aria-labelledby="det-saude">
             <h2 class="det-card-titulo" id="det-saude">Saúde</h2>
-            <ul class="det-saude">
+            <ul class="det-saude @(ehGato ? "det-saude-gato" : "det-saude-cao")">
                 @{
                     // (nome, feito, detalhe)
                     var itens = new List<(string Nome, bool Feito, string Detalhe)>

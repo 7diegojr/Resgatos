@@ -141,7 +141,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ---------- Mensagem do WhatsApp ----------
-    //   Olá, ResGatos! Vim pelo site e gostaria de conversar com vocês.
+    //   Olá, Resgatos! Vim pelo site e gostaria de conversar com vocês.
     //
     //   Meu nome é [nome] e [frase do assunto].
     //
@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var texto = mensagem.value.trim().replace(/\r\n/g, "\n");
 
         var partes = [
-            "Olá, ResGatos! Vim pelo site e gostaria de conversar com vocês.",
+            "Olá, Resgatos! Vim pelo site e gostaria de conversar com vocês.",
             "Meu nome é " + nomeTexto + " e " + frase + "."
         ];
 

@@ -72,11 +72,6 @@
     outline: none;
 }
 
-.adotado-card:has(.adotado-abrir:focus-visible) {
-    outline: 3px solid var(--pink-500);
-    outline-offset: 3px;
-}
-
 /* ---------- Foto: lateral esquerda inteira ---------- */
 .adotado-foto {
     position: relative;

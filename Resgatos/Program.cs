@@ -35,8 +35,8 @@ builder.Services
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromHours(8);  // sessão expira após 8h sem uso
-        options.SlidingExpiration = true;                // e é renovada enquanto a pessoa usa o painel
+        options.ExpireTimeSpan = TimeSpan.FromDays(3);   // expira após 3 dias sem uso
+        options.SlidingExpiration = true;                // renovada enquanto a pessoa usa o painel
     });
 
 var app = builder.Build();
@@ -80,32 +80,19 @@ using (var scope = app.Services.CreateScope())
     // Seeds: rodam sempre que a aplicação inicia (dotnet watch run). Todas são idempotentes:
     // não duplicam nada se os dados já existirem.
 
-    // Administrador padrão (junin@gmail.com): só é criado se ainda não existir.
+    // Administrador único (Ana Cecília, anadavidpires@icloud.com): é criada se ainda não existir; os demais admins são removidos.
     await AdminSeed.CriarAsync(context, scope.ServiceProvider.GetRequiredService<AuthService>());
 
-    // Dados de teste dos animais (TEMPORÁRIO: remover quando o CRUD de animais da Sprint 13 existir).
-    // Não faz nada se já houver animais.
-    // Para apagar os animais e recriar a seed:  dotnet run --refazer-seed-teste
-    if (args.Contains("--refazer-seed-teste"))
-    {
-        await DadosDeTeste.RefazerAnimaisAsync(context);
-    }
-    else
-    {
-        await DadosDeTeste.PopularAnimaisAsync(context);
-    }
+    // Animais do Resgatos (dados oficiais). Idempotente: cria a seed se a tabela estiver vazia e, se já houver animais,
+    // só atualiza a cor genérica antiga e as fotos da seed (img/adocoes/). Não apaga nem duplica nada.
+    await DadosDeTeste.PopularAnimaisAsync(context);
+
+    // 5 animais já adotados (Amadeu, Chico, Misty, Jorge e Daisy), com os dados da adoção (Amadeu e Daisy com termo de exemplo). Só cria os que ainda não existem.
+    await DadosDeTeste.PopularAdotadosAsync(context, app.Environment);
 
     // Dados de teste da Transparência (TEMPORÁRIO: remover quando o CRUD da Sprint 15 existir).
     // Não faz nada se já houver lançamentos.
-    // Para apagar os lançamentos e recriar a seed:  dotnet run --refazer-seed-transparencia
-    if (args.Contains("--refazer-seed-transparencia"))
-    {
-        await DadosDeTeste.RefazerTransparenciaAsync(context);
-    }
-    else
-    {
-        await DadosDeTeste.PopularTransparenciaAsync(context);
-    }
+    await DadosDeTeste.PopularTransparenciaAsync(context);
 }
 
 app.Run();

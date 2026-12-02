@@ -1,4 +1,5 @@
 @using System.Security.Claims
+@using Resgatos.Services
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     bool EhAtual(string nome) => string.Equals(controller, nome, StringComparison.OrdinalIgnoreCase);
@@ -6,6 +7,8 @@
     var nomeUsuario = User.Identity?.Name ?? "Administrador";
     var emailUsuario = User.FindFirstValue(ClaimTypes.Email);
     var inicial = nomeUsuario.Substring(0, 1).ToUpper();
+    var fotoUsuario = User.FindFirstValue(AuthService.ClaimFoto);
+    var temFoto = !string.IsNullOrEmpty(fotoUsuario);
 }
 
 <aside class="sidebar" id="admin-sidebar" aria-label="Menu do admin">
@@ -20,13 +23,19 @@
         </button>
     </div>
 
-    <div class="sidebar-user">
-        <span class="sidebar-avatar" aria-hidden="true">@inicial</span>
-        <div class="sidebar-user-info">
-            <strong class="sidebar-user-name">@nomeUsuario</strong>
-            <span class="sidebar-user-email">@emailUsuario</span>
-        </div>
-    </div>
+    @* A caixa do usuário é um botão: abre o modal de perfil (Views/Shared/_ModalPerfil.cshtml) *@
+    <button type="button" class="sidebar-user" id="perfil-abrir" aria-haspopup="dialog" aria-controls="modal-perfil"
+            aria-label="Abrir meu perfil">
+        <span class="sidebar-avatar" data-perfil-avatar>
+            <img class="avatar-img" src="@(temFoto ? Url.Content("~/" + fotoUsuario) : null)" alt="" hidden="@(!temFoto)" />
+            <span class="avatar-inicial" aria-hidden="true" hidden="@temFoto">@inicial</span>
+        </span>
+        <span class="sidebar-user-info">
+            <strong class="sidebar-user-name" data-perfil-nome>@nomeUsuario</strong>
+            <span class="sidebar-user-email" data-perfil-email>@emailUsuario</span>
+        </span>
+        <i class="fa-solid fa-chevron-right sidebar-user-seta" aria-hidden="true"></i>
+    </button>
 
     <nav class="sidebar-nav" aria-label="Páginas do admin">
         <ul class="sidebar-list">

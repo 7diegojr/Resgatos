@@ -81,16 +81,6 @@
     z-index: 1;
 }
 
-/* O foco aparece no card todo, e não só em volta do nome */
-.animal-card-open:focus-visible {
-    outline: none;
-}
-
-.animal-card:has(.animal-card-open:focus-visible) {
-    outline: 3px solid var(--pink-500);
-    outline-offset: 3px;
-}
-
 .animal-card-tags {
     display: flex;
     flex-wrap: wrap;

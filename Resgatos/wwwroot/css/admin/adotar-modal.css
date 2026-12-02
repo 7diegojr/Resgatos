@@ -241,11 +241,6 @@
     background-color: color-mix(in srgb, var(--pink-500) 10%, var(--white));
 }
 
-#Termo:focus-visible + .adotar-arquivo-zona {
-    outline: 2px solid var(--pink-500);
-    outline-offset: 2px;
-}
-
 .adotar-arquivo-escolhido {
     border: var(--border-soft);
     background-color: color-mix(in srgb, var(--pink-500) 10%, var(--white));
@@ -308,11 +303,6 @@
 .adotar-arquivo-remover:hover {
     background-color: var(--admin-danger);
     color: var(--white);
-}
-
-.adotar-arquivo-remover:focus-visible {
-    outline: 2px solid var(--pink-500);
-    outline-offset: 2px;
 }
 
 .form-field.has-error .adotar-arquivo-zona {
@@ -379,4 +369,10 @@
     .adotar-arquivo-escolhido {
         flex-wrap: wrap;
     }
+}
+
+/* Seletor de data dentro do modal: sem a linha divisória acima de "Hoje" e "Confirmar" */
+.adotar-modal .date-rodape {
+    padding-top: 0;
+    border-top: none;
 }

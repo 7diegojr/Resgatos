@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -50,18 +49,11 @@ public class ContaController : Controller
             return View(model);
         }
 
-        // "Crachá" do usuário que fica dentro do cookie
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuarioAdmin.ToString()),
-            new Claim(ClaimTypes.Name, usuario.Nome),
-            new Claim(ClaimTypes.Email, usuario.Email)
-        };
-        var identidade = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
+        // "Crachá" do usuário que fica dentro do cookie (id, nome, e-mail e foto)
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identidade));
+            _auth.CriarPrincipal(usuario),
+            new AuthenticationProperties { IsPersistent = true });
 
         return RedirecionarPosLogin(model.ReturnUrl);
     }

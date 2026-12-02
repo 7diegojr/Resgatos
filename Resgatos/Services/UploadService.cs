@@ -1,7 +1,7 @@
 namespace Resgatos.Services;
 
 // Upload e exclusão de arquivos enviados pelo admin.
-// Os arquivos ficam em wwwroot/uploads/animais (fotos dos animais) e wwwroot/uploads/transparencia (foto e comprovante dos gastos);
+// Os arquivos ficam em wwwroot/uploads/animais (fotos dos animais), wwwroot/uploads/transparencia (foto e comprovante dos gastos) e wwwroot/uploads/perfil (foto de perfil do admin);
 // no banco guardamos só o caminho relativo ("uploads/animais/xxxx.jpg"), o mesmo formato dos arquivos de exemplo
 // que o site público já usa (~/ + caminho).
 public class UploadService
@@ -11,9 +11,10 @@ public class UploadService
 
     private const string PastaAnimais = "uploads/animais";
     private const string PastaTransparencia = "uploads/transparencia";
+    private const string PastaPerfil = "uploads/perfil";
 
     // Só estas pastas podem ter arquivos apagados por aqui
-    private static readonly string[] PastasPermitidas = { PastaAnimais, PastaTransparencia };
+    private static readonly string[] PastasPermitidas = { PastaAnimais, PastaTransparencia, PastaPerfil };
 
     private readonly IWebHostEnvironment _env;
 
@@ -52,6 +53,10 @@ public class UploadService
     // Salva a foto com um nome novo (GUID) e devolve o caminho relativo para gravar no banco.
     public Task<string> SalvarFotoAnimalAsync(IFormFile arquivo) =>
         SalvarAsync(arquivo, PastaAnimais, permitirPdf: false);
+
+    // Foto de perfil do admin (aparece na sidebar e no modal de perfil)
+    public Task<string> SalvarFotoPerfilAsync(IFormFile arquivo) =>
+        SalvarAsync(arquivo, PastaPerfil, permitirPdf: false);
 
     // Foto do gasto (aparece no card da página de Transparência)
     public Task<string> SalvarImagemTransparenciaAsync(IFormFile arquivo) =>
@@ -122,7 +127,7 @@ public class UploadService
 
     // ---------- Excluir ----------
 
-    // Apaga o arquivo do disco. Só mexe em arquivos de uploads/animais e uploads/transparencia:
+    // Apaga o arquivo do disco. Só mexe em arquivos de uploads/animais, uploads/transparencia e uploads/perfil:
     // os arquivos de exemplo (img/adocoes/...) nunca são apagados por aqui.
     public void ExcluirArquivo(string caminhoRelativo)
     {

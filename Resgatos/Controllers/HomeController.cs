@@ -11,8 +11,8 @@ namespace Resgatos.Controllers;
 public class HomeController : Controller
 {
     // 3 cards por linha x 3 linhas
-    private const int AnimaisPorPagina = 9;
-    private const int GastosPorPagina = 9;
+    private const int AnimaisPorPagina = 12;
+    private const int GastosPorPagina = 12;
 
     private readonly AppDbContext _context;
 
@@ -187,7 +187,7 @@ public class HomeController : Controller
         var totalMes = await doMes.SumAsync(t => (decimal?)t.Valor) ?? 0m;
         var ultimaData = await todos.MaxAsync(t => (DateTime?)t.Data);
 
-        // ---------- Resumo por categoria (todos os gastos, não depende do filtro) ----------
+        // ---------- Totais de todos os gastos (só para saber se já existe algum lançamento; não dependem do filtro) ----------
         var somas = await todos
             .GroupBy(t => t.Categoria)
             .Select(g => new { Categoria = g.Key, Total = g.Sum(t => t.Valor), Quantidade = g.Count() })
@@ -195,16 +195,29 @@ public class HomeController : Controller
 
         var totalGeral = somas.Sum(s => s.Total);
 
-        var porCategoria = somas
+        // ---------- "Em que usamos os recursos": resumo MENSAL por categoria (só os gastos do mês atual; não depende do filtro) ----------
+        var somasMes = await doMes
+            .GroupBy(t => t.Categoria)
+            .Select(g => new { Categoria = g.Key, Total = g.Sum(t => t.Valor), Quantidade = g.Count() })
+            .ToListAsync();
+
+        var porCategoria = somasMes
             .OrderByDescending(s => s.Total)
             .Select(s => new TransparenciaCategoriaResumoViewModel
             {
                 Categoria = s.Categoria,
                 Total = s.Total,
                 Quantidade = s.Quantidade,
-                Percentual = totalGeral > 0 ? Math.Round(s.Total / totalGeral * 100, 1) : 0
+                Percentual = totalMes > 0 ? Math.Round(s.Total / totalMes * 100, 1) : 0   // em relação ao total do mês
             })
             .ToList();
+
+        // Todas as categorias aparecem sempre: as que não tiveram gasto no mês entram zeradas, depois das que tiveram
+        foreach (var categoria in Enum.GetValues<CategoriaTransparencia>())
+        {
+            if (porCategoria.Any(c => c.Categoria == categoria)) continue;
+            porCategoria.Add(new TransparenciaCategoriaResumoViewModel { Categoria = categoria, Total = 0m, Quantidade = 0, Percentual = 0 });
+        }
 
         // ---------- Lista (respeita o filtro) ----------
         var consulta = todos;
@@ -280,11 +293,6 @@ public class HomeController : Controller
     }
 
     public IActionResult Contatos()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
     {
         return View();
     }

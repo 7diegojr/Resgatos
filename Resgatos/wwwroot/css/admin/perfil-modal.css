@@ -1,0 +1,398 @@
+/*
+  Admin > caixa do usuário (sidebar) + modal "Meu perfil".
+  Reaproveita .admin-modal, .admin-btn*, .form-field, .field-error e .form-hint (admin.css).
+  Carregado no _AdminLayout, porque a sidebar e o modal existem em todas as páginas do painel.
+*/
+
+/* O atributo hidden perde para qualquer display do CSS (ex.: .admin-btn { display: inline-flex }): aqui ele sempre vence */
+.sidebar-avatar [hidden],
+.perfil-modal [hidden] {
+    display: none !important;
+}
+
+/* ============ Avatar (foto ou inicial) — usado na sidebar e no modal ============ */
+/* A foto preenche o círculo inteiro (position absolute + inset 0), sempre centralizada, sem depender do flex do avatar */
+.avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+}
+
+.sidebar-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--pink-500);
+    pointer-events: none;
+}
+
+/* ============ Caixa do usuário: agora é um botão ============ */
+button.sidebar-user {
+    width: 100%;
+    border: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button.sidebar-user:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+button.sidebar-user:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 2px;
+}
+
+.sidebar-user-seta {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-size: 12px;
+    opacity: 0.6;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+button.sidebar-user:hover .sidebar-user-seta {
+    transform: translateX(3px);
+    opacity: 1;
+}
+
+/* ============ Modal ============ */
+.perfil-modal {
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100vh - 32px);
+    overflow: hidden;           /* quem rola é o .perfil-corpo; o botão de fechar fica parado */
+    overflow: clip;
+}
+
+.perfil-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-height: calc(100vh - 32px);
+    margin: 0 8px;              /* afasta a barra de rolagem da borda */
+    padding: 28px 22px 28px 24px;
+    overflow-y: auto;
+}
+
+.perfil-titulo {
+    padding-right: 52px;        /* espaço para o botão de fechar */
+    font-size: 26px;
+    line-height: 1.3;
+    color: var(--blue-700);
+}
+
+/* Botão de fechar: o mesmo círculo branco que gira dos outros modais do admin */
+.perfil-fechar {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: var(--border-soft);
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--blue-700);
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.perfil-fechar:hover {
+    transform: rotate(90deg);
+    background-color: var(--blue-700);
+    color: var(--white);
+}
+
+/* ---------- Aviso (sucesso / erro geral) ---------- */
+.perfil-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.perfil-aviso i {
+    margin-top: 3px;
+}
+
+.perfil-aviso.is-sucesso {
+    background-color: color-mix(in srgb, var(--admin-green) 13%, white);
+    color: var(--admin-green);
+}
+
+.perfil-aviso.is-erro {
+    background-color: #fdecea;
+    color: var(--admin-danger);
+}
+
+/* ---------- Foto e nome ---------- */
+.perfil-identidade {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.perfil-avatar {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--blue-700) 10%, white);
+    color: var(--blue-700);
+    font-family: var(--font-title);
+    font-size: 68px;
+}
+
+/* A borda rosa (4px) é desenhada POR CIMA da foto, então a foto ocupa o círculo todo e não sobra fresta de nenhum lado */
+.perfil-avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 4px var(--pink-500);
+    pointer-events: none;
+}
+
+.perfil-avatar.is-enviando {
+    opacity: 0.5;
+}
+
+.perfil-nome {
+    font-size: 20px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.perfil-foto-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.perfil-btn-sm {
+    padding: 9px 18px;
+    font-size: 14px;
+}
+
+.perfil-foto-erro {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Itens (e-mail e senha) ---------- */
+.perfil-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 16px 18px;
+    border: var(--border-soft);
+    border-radius: 16px;
+}
+
+.perfil-rotulo {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.65;
+}
+
+.perfil-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.perfil-valor {
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.perfil-senha-escondida {
+    letter-spacing: 3px;
+}
+
+.perfil-editar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--blue-700) 8%, white);
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.perfil-editar:hover {
+    background-color: var(--blue-700);
+    color: var(--white);
+}
+
+/* ---------- Formulários (e-mail e senha) ---------- */
+.perfil-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.perfil-modal .form-field input[type="email"],
+.perfil-modal .form-field input[type="password"],
+.perfil-modal .form-field input[type="text"] {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: var(--border-soft);
+    border-radius: 12px;
+    background-color: var(--white);
+    color: var(--blue-700);
+    font-family: var(--font);
+    font-size: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.perfil-modal .form-field input:focus {
+    outline: none;
+    border-color: var(--pink-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink-500) 25%, transparent);
+}
+
+.perfil-modal .form-field.has-error input {
+    border-color: var(--admin-danger);
+}
+
+.perfil-senha-campo {
+    position: relative;
+}
+
+.perfil-senha-campo input {
+    padding-right: 54px;
+}
+
+.perfil-olho {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--blue-700);
+    font-size: 15px;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.perfil-olho:hover,
+.perfil-olho[aria-pressed="true"] {
+    opacity: 1;
+}
+
+.perfil-olho:focus-visible {
+    outline: 2px solid var(--pink-500);
+    outline-offset: 1px;
+}
+
+/* Regras da nova senha: cada uma fica verde quando é cumprida */
+.perfil-regras {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+    list-style: none;
+    font-size: 13.5px;
+    opacity: 0.8;
+}
+
+.perfil-regras li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s ease;
+}
+
+.perfil-regras i {
+    font-size: 6px;
+}
+
+.perfil-regras li.is-ok {
+    color: var(--admin-green);
+    font-weight: 700;
+}
+
+.perfil-regras li.is-ok i::before {
+    content: "\f00c";           /* check do Font Awesome */
+}
+
+.perfil-regras li.is-ok i {
+    font-size: 11px;
+}
+
+.perfil-form-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 575px) {
+    .perfil-corpo {
+        padding: 24px 14px 24px 16px;
+    }
+
+    .perfil-form-acoes .admin-btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perfil-fechar,
+    .perfil-fechar:hover,
+    .sidebar-user-seta,
+    button.sidebar-user:hover .sidebar-user-seta {
+        transition: none;
+        transform: none;
+    }
+}

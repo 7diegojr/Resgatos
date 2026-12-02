@@ -5,14 +5,14 @@ namespace Resgatos.Helpers;
 public static class WhatsAppHelper
 {
     // TODO: mover para o SiteConfig quando os dados fixos forem centralizados.
-    private const string NumeroResgatos = "55419849723090";
+    private const string NumeroResgatos = "554184723090";
 
     // Link do botão "Quero conhecer": abre o WhatsApp com a mensagem e a ficha do animal.
     public static string LinkConhecerAnimal(AnimalCardViewModel animal)
     {
         var mensagem =
-            "Olá, ResGatos! Vim pelo site e gostaria de conhecer um animal que vi na página de adoção.\n\n" +
-            $"🐾 *{animal.Nome}*\n" +
+            "Olá, Resgatos! Vim pelo site e gostaria de conhecer um animal que vi na página de adoção.\n\n" +
+            $"*{animal.Nome}*\n" +
             $"• Espécie: {animal.Especie.GetDisplayName()}\n" +
             $"• Sexo: {animal.Sexo.GetDisplayName()}\n" +
             $"• Idade: {animal.IdadeEstimada}\n" +

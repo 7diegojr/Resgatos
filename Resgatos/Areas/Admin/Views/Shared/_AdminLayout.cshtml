@@ -4,6 +4,7 @@
 <head>
     <partial name="_AdminHead" />
     <title>@ViewData["Title"] - Admin Resgatos</title>
+    <link rel="stylesheet" href="~/css/admin/perfil-modal.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
@@ -60,10 +61,14 @@
     @* Modal de confirmação usado por qualquer botão com data-confirmar (ex.: excluir) *@
     <partial name="_ModalConfirmacao" />
 
+    @* Modal de perfil do usuário (aberto pela caixa do usuário na sidebar) *@
+    <partial name="_ModalPerfil" />
+
     <script src="~/js/admin/admin.js" asp-append-version="true"></script>
     <script src="~/js/admin/custom-select.js" asp-append-version="true"></script>
     <script src="~/js/admin/date-picker.js" asp-append-version="true"></script>
     <script src="~/js/admin/confirmacao.js" asp-append-version="true"></script>
+    <script src="~/js/admin/perfil-modal.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

@@ -1,0 +1,59 @@
+/* ============ PÁGINA DE ERRO ============ */
+/* O <main> vira uma caixa flex só nesta página: a seção ocupa a parte branca inteira e fica no meio dela (margin: auto) */
+main:has(> .erro) {
+    display: flex;
+}
+
+.erro {
+    width: 100%;
+    max-width: 680px;
+    margin: auto;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-family: var(--font);
+    color: var(--blue-700);
+}
+
+.erro-titulo {
+    font-family: var(--font-title);
+    font-size: 35px;
+    color: var(--blue-700);
+    margin: 0;
+}
+
+.erro-texto {
+    max-width: 520px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.8;
+}
+
+.erro-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.erro-acoes .btn-pill i {
+    margin-right: 6px;
+}
+
+@media (max-width: 575px) {
+    .erro {
+        padding: 32px 20px;
+    }
+
+    .erro-titulo {
+        font-size: 28px;
+    }
+
+    .erro-acoes .btn-pill {
+        width: 100%;
+    }
+}

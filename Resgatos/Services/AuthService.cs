@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Resgatos.Data;
@@ -9,6 +11,9 @@ namespace Resgatos.Services;
 // Usa só o PasswordHasher do Identity (PBKDF2 com salt automático), sem o ASP.NET Identity completo.
 public class AuthService
 {
+    // Nome do "crachá" (claim) que guarda a foto de perfil dentro do cookie de login
+    public const string ClaimFoto = "foto_perfil";
+
     private readonly AppDbContext _context;
     private readonly PasswordHasher<UsuarioAdmin> _hasher = new();
 
@@ -25,6 +30,29 @@ public class AuthService
     public string GerarHash(string senha)
     {
         return _hasher.HashPassword(new UsuarioAdmin(), senha);
+    }
+
+    // Confere se a senha informada é a do usuário (usado ao trocar a senha, para pedir a senha atual)
+    public bool SenhaConfere(UsuarioAdmin usuario, string senha)
+    {
+        return _hasher.VerifyHashedPassword(usuario, usuario.SenhaHash, senha) != PasswordVerificationResult.Failed;
+    }
+
+    // Monta o "crachá" que fica dentro do cookie de login. Usado no login e sempre que o perfil muda
+    // (e-mail ou foto), para a sidebar mostrar os dados novos sem precisar sair e entrar de novo.
+    public ClaimsPrincipal CriarPrincipal(UsuarioAdmin usuario)
+    {
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuarioAdmin.ToString()),
+            new Claim(ClaimTypes.Name, usuario.Nome),
+            new Claim(ClaimTypes.Email, usuario.Email)
+        };
+
+        if (!string.IsNullOrEmpty(usuario.FotoPerfil))
+            claims.Add(new Claim(ClaimFoto, usuario.FotoPerfil));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
 
     // Retorna o usuário se e-mail e senha estiverem corretos (e o usuário estiver ativo); senão, null.

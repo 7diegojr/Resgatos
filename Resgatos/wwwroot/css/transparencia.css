@@ -88,6 +88,18 @@
 
 /* ---- Em que usamos os recursos ---- */
 
+/* O subtítulo ("Resumo mensal...") fica colado no título */
+.breakdown .section-title {
+    margin-bottom: 4px;
+}
+
+.breakdown-subtitle {
+    font-size: 16px;
+    color: var(--blue-700);
+    opacity: 0.8;
+    margin: 0 0 16px;
+}
+
 .breakdown-list {
     list-style: none;
     padding: 28px;
@@ -469,7 +481,7 @@
     display: block;
     flex: none;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
     padding: 0;
     border: none;
     overflow: hidden;

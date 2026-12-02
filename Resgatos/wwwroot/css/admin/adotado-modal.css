@@ -21,11 +21,6 @@
     position: relative;     /* o input escondido fica DENTRO da área que rola (senão o modal "pula" ao escolher o arquivo) */
 }
 
-#ado-Termo:focus-visible ~ .adotar-arquivo-zona {
-    outline: 2px solid var(--pink-500);
-    outline-offset: 2px;
-}
-
 /* ============ Informações em texto (modo ver) ============ */
 .adotado-info {
     display: grid;
@@ -99,12 +94,6 @@
 .adotado-add:hover {
     background-color: var(--pink-500);
     color: var(--white);
-}
-
-.adotado-add:focus-visible,
-.adotado-link-btn:focus-visible {
-    outline: 2px solid var(--pink-500);
-    outline-offset: 2px;
 }
 
 /* ============ Termo ============ */

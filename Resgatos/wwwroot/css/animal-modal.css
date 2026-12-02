@@ -227,8 +227,8 @@ html.modal-aberto {
 
 .animal-info-tags {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -236,12 +236,15 @@ html.modal-aberto {
 
 /* Mesma pílula rosa dos cards da listagem */
 .animal-info-tags li {
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 999px;
     background-color: color-mix(in srgb, var(--pink-500) 12%, transparent);
     color: var(--pink-500);
     font-size: 13px;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
 }
 
 .animal-info-section {

@@ -19,5 +19,9 @@ public class UsuarioAdmin
     [StringLength(255)]
     public string SenhaHash { get; set; } = string.Empty;
 
+    // Caminho relativo da foto de perfil ("uploads/perfil/xxxx.jpg"); null = sem foto (a sidebar mostra a inicial do nome)
+    [StringLength(255)]
+    public string FotoPerfil { get; set; }
+
     public bool Ativo { get; set; } = true;
 }

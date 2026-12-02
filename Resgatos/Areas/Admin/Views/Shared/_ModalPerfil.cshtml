@@ -1,0 +1,163 @@
+@*
+    Modal "Meu perfil": aberto pela caixa do usuário na sidebar (botão #perfil-abrir) e presente em todas as páginas do admin.
+    Mostra foto, nome, e-mail e a senha escondida. Dá para adicionar/trocar/remover a foto, editar o e-mail e alterar a senha.
+    O perfil-modal.js envia tudo por fetch para o PerfilController (os erros aparecem nos campos, sem recarregar a página).
+*@
+@using System.Security.Claims
+@using Resgatos.Services
+@{
+    var nome = User.Identity?.Name ?? "Administrador";
+    var email = User.FindFirstValue(ClaimTypes.Email);
+    var foto = User.FindFirstValue(AuthService.ClaimFoto);
+    var temFoto = !string.IsNullOrEmpty(foto);
+    var inicial = nome.Substring(0, 1).ToUpper();
+}
+
+<dialog class="admin-modal perfil-modal" id="modal-perfil" aria-labelledby="perfil-titulo"
+        data-max-bytes="@UploadService.TamanhoMaximoBytes"
+        data-url-foto="@Url.Action("Foto", "Perfil", new { area = "Admin" })"
+        data-url-remover-foto="@Url.Action("RemoverFoto", "Perfil", new { area = "Admin" })">
+    <button type="button" class="perfil-fechar" data-perfil-fechar aria-label="Fechar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+
+    <div class="perfil-corpo">
+        @Html.AntiForgeryToken()
+
+        <h2 class="perfil-titulo" id="perfil-titulo">Meu perfil</h2>
+
+        <p class="perfil-aviso" id="perfil-aviso" role="status" aria-live="polite" hidden>
+            <i aria-hidden="true"></i>
+            <span></span>
+        </p>
+
+        @* ===================== Foto e nome ===================== *@
+        <section class="perfil-identidade" aria-label="Foto e nome">
+            <span class="perfil-avatar" id="perfil-avatar" data-perfil-avatar>
+                <img class="avatar-img" src="@(temFoto ? Url.Content("~/" + foto) : null)" alt="Sua foto de perfil" hidden="@(!temFoto)" />
+                <span class="avatar-inicial" aria-hidden="true" hidden="@temFoto">@inicial</span>
+            </span>
+
+            <strong class="perfil-nome" data-perfil-nome>@nome</strong>
+
+            <div class="perfil-foto-acoes">
+                <input type="file" id="perfil-foto-input" class="visually-hidden" tabindex="-1"
+                       accept="image/jpeg,image/png,image/webp" />
+                <button type="button" class="admin-btn admin-btn-outline perfil-btn-sm" id="perfil-foto-escolher">
+                    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                    <span>@(temFoto ? "Trocar foto" : "Adicionar foto")</span>
+                </button>
+                <button type="button" class="admin-btn admin-btn-danger-outline perfil-btn-sm" id="perfil-foto-remover" hidden="@(!temFoto)">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    <span>Remover foto</span>
+                </button>
+            </div>
+            <p class="field-error perfil-foto-erro" id="perfil-foto-erro" role="alert"></p>
+        </section>
+
+        @* ===================== Nome ===================== *@
+        <section class="perfil-item" aria-labelledby="perfil-rotulo-nome">
+            <p class="perfil-rotulo" id="perfil-rotulo-nome">Nome</p>
+
+            <div class="perfil-linha" id="perfil-nome-ver">
+                <span class="perfil-valor" id="perfil-nome-texto" data-perfil-nome>@nome</span>
+                <button type="button" class="perfil-editar" id="perfil-nome-editar" aria-label="Editar nome">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Editar</span>
+                </button>
+            </div>
+
+            <form class="perfil-form" id="perfil-nome-form" novalidate hidden
+                  asp-area="Admin" asp-controller="Perfil" asp-action="Nome" method="post">
+                <div class="form-field" data-campo="Nome">
+                    <label class="visually-hidden" for="perfil-nome-input">Novo nome</label>
+                    <input type="text" id="perfil-nome-input" name="Nome" maxlength="150" autocomplete="name" value="@nome" />
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+                <div class="perfil-form-acoes">
+                    <button type="submit" class="admin-btn admin-btn-primary perfil-btn-sm">Salvar nome</button>
+                    <button type="button" class="admin-btn admin-btn-outline perfil-btn-sm" data-perfil-cancelar="nome">Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        @* ===================== E-mail ===================== *@
+        <section class="perfil-item" aria-labelledby="perfil-rotulo-email">
+            <p class="perfil-rotulo" id="perfil-rotulo-email">E-mail</p>
+
+            <div class="perfil-linha" id="perfil-email-ver">
+                <span class="perfil-valor" id="perfil-email-texto">@email</span>
+                <button type="button" class="perfil-editar" id="perfil-email-editar" aria-label="Editar e-mail">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Editar</span>
+                </button>
+            </div>
+
+            <form class="perfil-form" id="perfil-email-form" novalidate hidden
+                  asp-area="Admin" asp-controller="Perfil" asp-action="Email" method="post">
+                <div class="form-field" data-campo="Email">
+                    <label class="visually-hidden" for="perfil-email-input">Novo e-mail</label>
+                    <input type="email" id="perfil-email-input" name="Email" maxlength="150"
+                           autocomplete="email" value="@email" />
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+                <div class="perfil-form-acoes">
+                    <button type="submit" class="admin-btn admin-btn-primary perfil-btn-sm">Salvar e-mail</button>
+                    <button type="button" class="admin-btn admin-btn-outline perfil-btn-sm" data-perfil-cancelar="email">Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        @* ===================== Senha ===================== *@
+        <section class="perfil-item" aria-labelledby="perfil-rotulo-senha">
+            <p class="perfil-rotulo" id="perfil-rotulo-senha">Senha</p>
+
+            @* A senha de verdade nunca é mostrada: só os pontinhos *@
+            <div class="perfil-linha" id="perfil-senha-ver">
+                <span class="perfil-valor perfil-senha-escondida" aria-label="Senha escondida">••••••••</span>
+                <button type="button" class="perfil-editar" id="perfil-senha-editar" aria-label="Alterar senha">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i><span>Alterar</span>
+                </button>
+            </div>
+
+            <form class="perfil-form" id="perfil-senha-form" novalidate hidden
+                  asp-area="Admin" asp-controller="Perfil" asp-action="Senha" method="post">
+                @* Campo escondido só para o gerenciador de senhas do navegador saber de qual conta é a senha *@
+                <input type="text" class="visually-hidden" tabindex="-1" autocomplete="username" value="@email" aria-hidden="true" readonly />
+
+                <div class="form-field" data-campo="SenhaAtual">
+                    <label for="perfil-senha-atual">Senha atual</label>
+                    <div class="perfil-senha-campo">
+                        <input type="password" id="perfil-senha-atual" name="SenhaAtual" maxlength="100" autocomplete="current-password" />
+                        <button type="button" class="perfil-olho" data-perfil-olho="perfil-senha-atual"
+                                aria-label="Mostrar senha" aria-pressed="false">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field" data-campo="NovaSenha">
+                    <label for="perfil-senha-nova">Nova senha</label>
+                    <div class="perfil-senha-campo">
+                        <input type="password" id="perfil-senha-nova" name="NovaSenha" maxlength="100"
+                               autocomplete="new-password" aria-describedby="perfil-regras" />
+                        <button type="button" class="perfil-olho" data-perfil-olho="perfil-senha-nova"
+                                aria-label="Mostrar senha" aria-pressed="false">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <span class="field-error" aria-live="polite"></span>
+
+                    <ul class="perfil-regras" id="perfil-regras">
+                        <li data-regra="tamanho"><i class="fa-solid fa-circle" aria-hidden="true"></i>Pelo menos @Resgatos.Areas.Admin.Controllers.PerfilController.SenhaMinima caracteres</li>
+                        <li data-regra="mistura"><i class="fa-solid fa-circle" aria-hidden="true"></i>Pelo menos uma letra e um número</li>
+                    </ul>
+                </div>
+
+                <div class="perfil-form-acoes">
+                    <button type="submit" class="admin-btn admin-btn-primary perfil-btn-sm">Salvar senha</button>
+                    <button type="button" class="admin-btn admin-btn-outline perfil-btn-sm" data-perfil-cancelar="senha">Cancelar</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</dialog>

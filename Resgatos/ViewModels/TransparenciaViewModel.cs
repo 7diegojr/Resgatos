@@ -60,13 +60,13 @@ public class TransparenciaItemViewModel
     public string Imagem { get; set; }        // caminho a partir da wwwroot (ou null)
 }
 
-// Uma linha do "Em que usamos os recursos": quanto foi gasto em cada categoria.
+// Uma linha do "Em que usamos os recursos": quanto foi gasto em cada categoria NO MÊS ATUAL.
 public class TransparenciaCategoriaResumoViewModel
 {
     public CategoriaTransparencia Categoria { get; set; }
     public decimal Total { get; set; }
     public int Quantidade { get; set; }
-    public decimal Percentual { get; set; }   // 0 a 100, em relação ao total geral
+    public decimal Percentual { get; set; }   // 0 a 100, em relação ao total do mês
 }
 
 public class TransparenciaViewModel
@@ -88,7 +88,8 @@ public class TransparenciaViewModel
     public int QuantidadeMes { get; set; }
     public DateTime? UltimaData { get; set; }   // data do último gasto lançado
 
-    // Resumo por categoria (todos os gastos, não muda com o filtro)
+    // TotalGeral e QuantidadeGeral: todos os gastos (só servem para saber se já há lançamentos).
+    // PorCategoria: resumo MENSAL (só o mês atual). Nenhum dos dois muda com o filtro.
     public decimal TotalGeral { get; set; }
     public int QuantidadeGeral { get; set; }
     public List<TransparenciaCategoriaResumoViewModel> PorCategoria { get; set; } = new();

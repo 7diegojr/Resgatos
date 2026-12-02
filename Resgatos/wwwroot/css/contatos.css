@@ -292,6 +292,13 @@
     user-select: none;
 }
 
+.form-aside .faq-aside-cat {
+    left: auto;
+    right: 0;
+    transform: none;
+    width: 83%;
+}
+
 /* ============ FORMULÁRIO ============ */
 /* Bloco lateral (40%) + formulário (60%).
    O bloco tem altura fixa e não cresce junto com o formulário quando aparecem erros. */

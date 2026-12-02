@@ -48,8 +48,41 @@
 
 /* ============ HERO ============ */
 .hero {
+    position: relative;
+    overflow: hidden;
     min-height: calc(100vh - 236px);
     background-color: var(--pink-500);
+}
+
+/* Texto e foto ficam por cima das patinhas */
+.hero-content,
+.hero-image {
+    position: relative;
+    z-index: 1;
+}
+
+/* Decorações da hero */
+.hero-patinhas,
+.hero-linha {
+    position: absolute;
+    z-index: 0;
+    width: 150px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Patinhas: canto superior esquerdo, inclinadas para a esquerda */
+.hero-patinhas {
+    top: 90px;
+    left: 120px;
+    transform: rotate(-15deg);
+}
+
+/* Linha: canto inferior direito, sem inclinação */
+.hero-linha {
+    bottom: 90px;
+    right: 90px;
 }
 
 .hero-content h1 {
@@ -76,9 +109,19 @@
     gap: 16px;
 }
 
+/* A foto da hero é um PNG recortado (fundo transparente): fica solta, sem caixa */
 .hero-image {
-    width: 550px;
-    height: 450px;
+    width: 658px;
+    height: 538px;
+    background-color: transparent;
+    border-radius: 0;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 /* ============ SOBRE ============ */
@@ -90,6 +133,14 @@
 .sobre-image {
     width: 580px;
     height: 320px;
+    overflow: hidden;
+}
+
+.sobre-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* ============ DOAÇÕES ============ */
